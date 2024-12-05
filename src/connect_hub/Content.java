@@ -3,8 +3,9 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package connect_hub;
-
+import org.json.JSONObject;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 
 /**
  *
@@ -17,6 +18,7 @@ public class Content {
     private String authorId;
     private String content;
     private LocalDate timeStamp;
+    
 
     //constructor
     public Content(String contentId,String authorId,String content,LocalDate timeStamp) {
@@ -58,5 +60,19 @@ public class Content {
 
     public LocalDate getTimeStamp() {
         return timeStamp;
+    }
+    //database handling added
+    public String dateToStringFormat(LocalDate timeStamp)  //resolving inaccessible object Exception
+    {
+        DateTimeFormatter f=DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        return timeStamp.format(f);
+    }
+    public JSONObject toJson() {
+        JSONObject json = new JSONObject();
+        json.put("contentId", contentId);
+        json.put("authorId", authorId);
+        json.put("content", content);
+        json.put("timestamp", dateToStringFormat(timeStamp)); // Store the formatted date
+        return json;
     }
 }

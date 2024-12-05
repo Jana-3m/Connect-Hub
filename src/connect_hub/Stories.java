@@ -4,8 +4,11 @@
  */
 package connect_hub;
 
+import java.io.FileWriter;
+import java.io.IOException;
 import java.time.*;
 import java.time.temporal.ChronoUnit;
+import org.json.JSONObject;
 
 /**
  *
@@ -37,4 +40,22 @@ public class Stories {
         long hoursElapsed = ChronoUnit.HOURS.between(timeStamp.atStartOfDay(), ld.atStartOfDay());
         return hoursElapsed >= 24;
     }
-}
+    public JSONObject toJson() {
+        JSONObject json = new JSONObject();
+        json.put("type", "story"); 
+        json.put("content", content.toJson());
+        return json;
+    }
+    //database handling added
+    public void saveToFile() {
+    String fileName = "stories.json";
+
+    try {
+        FileWriter writer = new FileWriter(fileName);
+        writer.write(toJson().toString(6));
+        writer.close();
+    } catch (IOException e) {
+        System.out.println("Error saving story to file: " + e.getMessage());
+    }
+}}
+
