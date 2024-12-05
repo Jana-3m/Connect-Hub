@@ -69,9 +69,8 @@ public class Content {
     }
     public JSONObject toJson() {
         JSONObject json = new JSONObject();
-        json.put("contentId", contentId);
-        json.put("authorId", authorId);
-        json.put("content", content);
+        json.put("User1Id", contentId);
+        json.put("User2Id", authorId);
         json.put("timestamp", dateToStringFormat(timeStamp)); // Store the formatted date
         return json;
     }
