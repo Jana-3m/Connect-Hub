@@ -1,0 +1,69 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package connect_hub;
+
+
+public class Profile{
+
+private String profilePhoto;
+private String coverPhoto;
+private String Bio;
+private String password;
+
+ public Profile() {
+        // Set default profile and cover photos and bio
+        this.profilePhoto = "D:\\New folder (2)\\Connect-Hub\\src\\connect_hub.jpg";  // Path of default profile photo
+        this.coverPhoto = "D:\\New folder (2)\\Connect-Hub\\src\\connect_hub.jpg";      // Path of default cover photo
+        this.Bio = "This is a default bio.";            // Default bio 
+    }
+//setters and getters
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+    public String getProfilePhoto() {
+        return profilePhoto;
+    }
+
+    public void setProfilePhoto(String profilePhoto) {
+        this.profilePhoto = profilePhoto;
+    }
+
+    public String getCoverPhoto() {
+        return coverPhoto;
+    }
+
+    public void setCoverPhoto(String coverPhoto) {
+        this.coverPhoto = coverPhoto;
+    }
+
+    public String getBio() {
+        return Bio;
+    }
+
+    public void setBio(String Bio) {
+        this.Bio = Bio;
+    }
+
+   // @Override
+   /// public void updateProfileP(String newProfileP) {
+   //this.profilePhoto=newProfileP;
+   // }
+
+  //  @Override
+  //  public void updateCoverP(String newCoverP) {
+  // this.coverPhoto=newCoverP;
+   // }
+  //  @Override
+  //  public void updateBio(String newbio) {
+  //  this.Bio=newbio;
+  //  }
+
+
+
+}
