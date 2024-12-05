@@ -15,7 +15,6 @@ public class Connect_Hub {
      */
     public static void main(String[] args) {
         // TODO code application logic here
-        
     }
     
 }
