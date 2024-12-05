@@ -14,7 +14,7 @@ public class Connect_Hub {
      * @param args the command line arguments
      */
     public static void main(String[] args) {
-        System.out.println("profile managment class");
+        // TODO code application logic here
     }
     
 }
