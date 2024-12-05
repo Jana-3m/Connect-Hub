@@ -1,0 +1,9 @@
+{
+      "type": "story",
+      "content": {
+            "contentId": "S006",
+            "authorId": "Author001",
+            "content": "This is a test STORY content.",
+            "timestamp": "2024-12-05"
+      }
+}
