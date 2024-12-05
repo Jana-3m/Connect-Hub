@@ -166,7 +166,7 @@ public class LoginForm extends javax.swing.JFrame {
     {
         found=true;
         JOptionPane.showMessageDialog(this, "Login successful");
-        new NewsFeedFrame();
+        //new NewsFeedFrame();
         break;
     }
      
