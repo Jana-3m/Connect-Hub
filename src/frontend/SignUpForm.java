@@ -14,8 +14,11 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.security.SecureRandom;
 import java.time.LocalDate;
+import java.time.Period;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import javax.swing.JOptionPane;
 
 /**
@@ -27,17 +30,42 @@ public class SignUpForm extends javax.swing.JFrame {
     /**
      * Creates new form SignInForm
      */
+    PasswordHashing v;
+    User u;
     public SignUpForm() {
         initComponents();
         setVisible(true);
-         
+        v=new PasswordHashing(); 
+       
     }
+    
+     public final boolean isEmailValid(String entry)
+    {
+    String emailRegex="^[a-zA-Z0-9_+&-]+(?:\\.[a-zA-Z0-9_+&-]+)*@(?:[a-zA-Z0-9-]+\\.)+[a-zA-Z]{2,7}$"; //email format
+    Pattern pattern=Pattern.compile(emailRegex);    //create a pattern object from the regular email expression
+    Matcher match=pattern.matcher(entry);          //matcher object that holds info about the string and pattern
+       
+    return match.matches();                         //returns true if they're matching
+       
+    }
+     
+   public boolean isAdult(LocalDate birthDate)
+ {
+   Period age=Period.between(birthDate, LocalDate.now());
+     if(age.getYears()<18)
+         return false;
+   else
+         return true;
+ }   
+     
+    
 public byte[] generateSalt() {
         byte[] salt = new byte[16];  
         SecureRandom secureRandom = new SecureRandom();
         secureRandom.nextBytes(salt);
         return salt;
       }
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -221,16 +249,16 @@ public byte[] generateSalt() {
     int year = Integer.parseInt(yearst);  
     LocalDate date= LocalDate.of(year,month,day);
       
-     User u=new User();
+    
    
-     if(!u.isEmailValid(email))
+     if(!isEmailValid(email))
         JOptionPane.showMessageDialog(this,"Email Format Invalid!","Error", JOptionPane.ERROR_MESSAGE);
     
-     else if(!u.isAdult(date))
+     else if(!isAdult(date))
          JOptionPane.showMessageDialog(this,"User must be at least 18 years old!","Error", JOptionPane.ERROR_MESSAGE);
      else
      { 
-         PasswordHashing v=new PasswordHashing();
+         
          
          u= new User(email,username,v.hashPassword(password, generateSalt()),date,"online");
          

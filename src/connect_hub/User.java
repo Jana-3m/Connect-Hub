@@ -52,11 +52,10 @@ public class User {
       
  public final void setEmail(String email)
   {
-      if(isEmailValid(email))
-      {   this.email=email;
+      
+        this.email=email;
           //System.out.println("email:"+this.email);
-      }
-          
+      
   }
  
  public String getEmail()
@@ -64,15 +63,7 @@ public class User {
      return email;
  }
  
- public final boolean isEmailValid(String entry)
-    {
-    String emailRegex="^[a-zA-Z0-9_+&-]+(?:\\.[a-zA-Z0-9_+&-]+)*@(?:[a-zA-Z0-9-]+\\.)+[a-zA-Z]{2,7}$"; //email format
-    Pattern pattern=Pattern.compile(emailRegex);    //create a pattern object from the regular email expression
-    Matcher match=pattern.matcher(entry);          //matcher object that holds info about the string and pattern
-       
-    return match.matches();                         //returns true if they're matching
-       
-    }
+ 
  public void setUsername(String name)
   {
   this.username=name;
@@ -97,7 +88,6 @@ public class User {
     
  public void setDateOfBirth(LocalDate birthDate)
    {
-      if(isAdult(birthDate))
     this.dateOfBirth=birthDate;      
    }
  
@@ -106,14 +96,7 @@ public class User {
      return dateOfBirth;
  }
  
- public boolean isAdult(LocalDate birthDate)
- {
-   Period age=Period.between(birthDate, LocalDate.now());
-     if(age.getYears()<18)
-         return false;
-   else
-         return true;
- }
+
  
  
  public void setStatus(String status)

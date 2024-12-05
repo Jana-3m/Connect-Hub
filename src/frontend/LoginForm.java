@@ -25,9 +25,11 @@ public class LoginForm extends javax.swing.JFrame {
     /**
      * Creates new form LoginForm
      */
+    PasswordHashing v;
     public LoginForm() {
         initComponents();
         setVisible(true);
+        v=new PasswordHashing();
     }
 
     /**
@@ -159,7 +161,7 @@ public class LoginForm extends javax.swing.JFrame {
        String passwordStored = separate[1];  
        //System.out.println("Original stored password with salt:"+users.get(i).getPassword());
        
-    PasswordHashing v=new PasswordHashing();
+    
       boolean isMatching=v.verifyPassword(passwordIn,saltStored, users.get(i).getPassword() );
    
     if(isMatching)
