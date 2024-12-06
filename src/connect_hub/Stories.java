@@ -39,5 +39,12 @@ public class Stories {
         LocalDate ld=LocalDate.now();
         long hoursElapsed = ChronoUnit.HOURS.between(timeStamp.atStartOfDay(), ld.atStartOfDay());
         return hoursElapsed >= 24;
-    }}
 
+    }
+
+  
+
+}
+
+
+   

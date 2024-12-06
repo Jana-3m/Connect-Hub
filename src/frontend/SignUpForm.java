@@ -7,9 +7,11 @@ package frontend;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.type.TypeFactory;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import connect_hub.LoadLists;
+import connect_hub.UserManager;
 import connect_hub.User;
 import connect_hub.PasswordHashing;
+import connect_hub.Profile;
+import connect_hub.profileManager;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -33,7 +35,12 @@ public class SignUpForm extends javax.swing.JFrame {
      */
     PasswordHashing v;
     User u;
+    Profile p;
+    
     ArrayList<User> users;
+    ArrayList<Profile> profiles=profileManager.readProfile();
+   
+    profileManager pm=new profileManager(profiles);
     public SignUpForm(ArrayList<User> users) {
         initComponents();
         setVisible(true);
@@ -275,6 +282,10 @@ public byte[] generateSalt() {
          
          
          u= new User(email,username,v.hashPassword(password, generateSalt()),date,"online");
+       p=new Profile();
+       profiles=profileManager.readProfile();
+       profiles.add(p);
+       pm.saveToFile(profiles);
          
       ObjectMapper mapper=new ObjectMapper();
       mapper.registerModule(new JavaTimeModule());

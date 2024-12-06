@@ -11,9 +11,9 @@ package connect_hub;
 public interface photoUpdate {
  
     
-    public void updateProfileP( Profile profile,String newProfileP);
+    public void updateProfileP( Profile profile,String newProfileP,int userID);
     
-    public void updateCoverP(Profile profile,String newCoverP);
+    public void updateCoverP(Profile profile,String newCoverP,int userID);
     
     
 }

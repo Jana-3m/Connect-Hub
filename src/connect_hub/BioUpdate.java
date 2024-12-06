@@ -9,6 +9,6 @@ package connect_hub;
  * @author HP
  */
 public interface BioUpdate {
-    public void updateBio(Profile profile,String newbio);
+    public void updateBio(Profile profile,String newbio,int userID);
     
 }

@@ -7,7 +7,7 @@ package frontend;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.type.TypeFactory;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import connect_hub.LoadLists;
+import connect_hub.UserManager;
 import connect_hub.User;
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -24,11 +24,12 @@ public class UserMainFrame extends javax.swing.JFrame  {
      * Creates new form UserMainFrame
      */
     ArrayList<User> users;
-    LoadLists l;
+    UserManager l;
     public UserMainFrame() {
         initComponents();
         setVisible(true);
-        l=new LoadLists();
+        
+        l=new UserManager(users);
     }
 
 
