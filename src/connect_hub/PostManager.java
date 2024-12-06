@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 
 /**
@@ -27,8 +28,8 @@ public class PostManager {
     Posts post;
 
 
-    public PostManager(ArrayList<Posts> allposts) {
-        this.allposts = allposts;
+    public PostManager() {
+        this.allposts = new ArrayList<>();
     }
 
     public ArrayList<Posts> getPostOfUser(String userID) {
@@ -97,7 +98,12 @@ public void saveToFile(ArrayList<Posts> allposts) {
                 String content = Json.getString("content");
                 String authourId = Json.getString("authorId");
                 String contentId = Json.getString("contentId");
-                String image = Json.getString("image");
+                String image;
+                try{
+                    image = Json.getString("image");
+                }
+                catch (JSONException j){
+                image="";}
                 LocalDate doe = LocalDate.parse(Json.getString("date"), formatter);
                 Content c = new Content(contentId, authourId, content, doe, image);
                 allposts.add(new Posts(c));
