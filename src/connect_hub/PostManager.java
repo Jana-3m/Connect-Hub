@@ -15,7 +15,6 @@ import java.util.ArrayList;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.json.JSONArray;
-import org.json.JSONException;
 import org.json.JSONObject;
 
 /**
@@ -28,15 +27,15 @@ public class PostManager {
     Posts post;
 
 
-    public PostManager() {
-        this.allposts = new ArrayList<>();
+    public PostManager(ArrayList<Posts> allposts) {
+        this.allposts = allposts;
     }
 
     public ArrayList<Posts> getPostOfUser(int userID) {
         ArrayList<Posts> userP = new ArrayList<>(); // list of user posts
         for (int i = 0; i < allposts.size(); i++) {
             post = allposts.get(i); //get the post from the list
-            //System.out.println("el user id :"+userID);
+            //System.out.println("el user id el ar3a :"+userID);
             String id=String.valueOf(userID);
           // System.out.println("el author id ya jana "+post.getContent().getAuthorId());
           // System.out.println("el user id :"+id);
@@ -103,12 +102,7 @@ public void saveToFile(ArrayList<Posts> allposts) {
                 String content = Json.getString("content");
                 String authourId = Json.getString("authorId");
                 String contentId = Json.getString("contentId");
-                String image;
-                try{
-                    image = Json.getString("image");
-                }
-                catch (JSONException j){
-                image="";}
+                String image = Json.getString("image");
                 LocalDate doe = LocalDate.parse(Json.getString("date"), formatter);
                 Content c = new Content(contentId, authourId, content, doe, image);
                 allposts.add(new Posts(c));
