@@ -10,7 +10,8 @@ public class Profile{
 private String profilePhoto;
 private String coverPhoto;
 private String Bio;
-private String password;
+
+
 
  public Profile() {
         // Set default profile and cover photos and bio
@@ -18,14 +19,14 @@ private String password;
         this.coverPhoto = "D:\\New folder (2)\\Connect-Hub\\src\\connect_hub.jpg";      // Path of default cover photo
         this.Bio = "This is a default bio.";            // Default bio 
     }
+ public Profile(String profilePhoto, String coverPhoto, String Bio) {
+        this.profilePhoto = profilePhoto;
+        this.coverPhoto = coverPhoto;
+        this.Bio = Bio;
+        
+    }
 //setters and getters
-    public String getPassword() {
-        return password;
-    }
-
-    public void setPassword(String password) {
-        this.password = password;
-    }
+    
     public String getProfilePhoto() {
         return profilePhoto;
     }

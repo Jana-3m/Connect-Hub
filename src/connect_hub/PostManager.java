@@ -31,12 +31,17 @@ public class PostManager {
         this.allposts = allposts;
     }
 
-    public ArrayList<Posts> getPostOfUser(String userID) {
+    public ArrayList<Posts> getPostOfUser(int userID) {
         ArrayList<Posts> userP = new ArrayList<>(); // list of user posts
         for (int i = 0; i < allposts.size(); i++) {
-            post = allposts.get(i); // Get the post from the list
-            if (post.getContent().getAuthorId().equals(userID)) // checks if the userId matches with author id
+            post = allposts.get(i); //get the post from the list
+            //System.out.println("el user id el ar3a :"+userID);
+            String id=String.valueOf(userID);
+          // System.out.println("el author id ya jana "+post.getContent().getAuthorId());
+          // System.out.println("el user id :"+id);
+            if (post.getContent().getAuthorId().equals(id)) // checks if the userId matches with author id
             {
+                System.out.println("true");
                 userP.add(post);
             }
 
@@ -44,7 +49,7 @@ public class PostManager {
         return userP; // return list of posts for the given userId
     }
 
-    public void displayPosts(String userID) {
+    public void displayPosts(int userID) {
         ArrayList<Posts> userP = getPostOfUser(userID);
         for (int i = 0; i < userP.size(); i++) {
             post = userP.get(i);

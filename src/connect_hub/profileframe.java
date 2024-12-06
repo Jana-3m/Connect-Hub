@@ -35,29 +35,43 @@ import javax.swing.JTextArea;
 public class profileframe extends javax.swing.JFrame {
 
     Profile profile;
-    photoUpdateImp p;
-    BioUpdateImp bio;
+   // photoUpdateImp p;
+    //BioUpdateImp bio;
     PostManager postManager;
     static Posts post;
     ArrayList<Posts> posts;
     private File profileImageFile, coverImageFile;
-
-    public profileframe(Posts post) {
+    ArrayList<User> users;
+    int userID;
+    profileManager pm;
+    ArrayList<Profile> profiles; 
+    public profileframe(Posts post,ArrayList<User> users, int userID) {
         initComponents();
         this.post=post;
         profile = new Profile(); // Initialize the Profile object
-        p = new photoUpdateImp();
-        bio = new BioUpdateImp();
+       // p = new photoUpdateImp();
+       // bio = new BioUpdateImp();
         postManager = new PostManager(new ArrayList<Posts>());
         posts = new ArrayList<>();
+        this.userID=userID;
+        this.users=users;
+        
+        profiles= profileManager.readProfile();
+        pm=new profileManager(profiles);
+        
+        //load the profile of the current user
         loadAllposts();
-
+        displayProfilePhoto();
+        setVisible(true);
     }
+    
 public void loadAllposts(){
-    String userID="user1";
+   int u=userID;
+ 
   DefaultListModel <String> list=new DefaultListModel<>();
-ArrayList<Posts> p=PostManager.readPosts();
-ArrayList<Posts> userPosts = postManager.getPostOfUser(userID);
+   posts=PostManager.readPosts();
+   
+ArrayList<Posts> userPosts = postManager.getPostOfUser(u);
   for(Posts post:userPosts){
       String content = post.getContent().getContent();
         String timestamp = post.getContent().getTimeStamp().toString();  // Get timestamp
@@ -73,8 +87,27 @@ ArrayList<Posts> userPosts = postManager.getPostOfUser(userID);
   }
     
     
-} 
+}
+public void displayProfilePhoto() {
+    // Get the current user's profile photo from the profile list
+    Profile currentProfile = profiles.get(userID - 1); // Assuming userID corresponds to the profile index
+    String profilePhotoPath = currentProfile.getProfilePhoto();
 
+    // Load the image for the button
+    ImageIcon profileImage = new ImageIcon(profilePhotoPath);
+    
+    // Assuming jButtonProfilePhoto is your button that displays the profile photo
+    profileButton.setIcon(profileImage);  // Set the new image as button icon
+    profileButton.repaint();  // Ensure the UI is updated immediately
+}
+
+public void handleProfilePhotoUpdate(String newProfilePhotoPath) {
+    // Update the profile photo in the profileManager
+    pm.updateProfileP(profiles.get(userID - 1), newProfilePhotoPath, userID);
+
+    // Update the button to show the new profile photo
+    displayProfilePhoto();
+}
     /*
          public JSONObject toJson() {
         JSONObject json = new JSONObject();
@@ -134,9 +167,8 @@ ArrayList<Posts> userPosts = postManager.getPostOfUser(userID);
         jLabel2 = new javax.swing.JLabel();
         coverButton = new javax.swing.JButton();
         changeBio = new javax.swing.JButton();
-        jButton4 = new javax.swing.JButton();
+        changePassword = new javax.swing.JButton();
         bioText = new javax.swing.JTextField();
-        jScrollBar1 = new javax.swing.JScrollBar();
         jScrollPane2 = new javax.swing.JScrollPane();
         jList1 = new javax.swing.JList<>();
         jLabel1 = new javax.swing.JLabel();
@@ -144,8 +176,10 @@ ArrayList<Posts> userPosts = postManager.getPostOfUser(userID);
         jLabel5 = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
         jLabel6 = new javax.swing.JLabel();
+        jButton1 = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setTitle("My Profile");
 
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));
         jPanel1.setBorder(javax.swing.BorderFactory.createCompoundBorder());
@@ -176,10 +210,10 @@ ArrayList<Posts> userPosts = postManager.getPostOfUser(userID);
             }
         });
 
-        jButton4.setText("change password");
-        jButton4.addActionListener(new java.awt.event.ActionListener() {
+        changePassword.setText("change password");
+        changePassword.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton4ActionPerformed(evt);
+                changePasswordActionPerformed(evt);
             }
         });
 
@@ -205,6 +239,13 @@ ArrayList<Posts> userPosts = postManager.getPostOfUser(userID);
 
         jLabel6.setText("click to edit");
 
+        jButton1.setText("Back");
+        jButton1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton1ActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
         jPanel1Layout.setHorizontalGroup(
@@ -218,7 +259,6 @@ ArrayList<Posts> userPosts = postManager.getPostOfUser(userID);
                             .addGap(3, 3, 3)
                             .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 133, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addComponent(jLabel3, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 98, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addComponent(jButton4)
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addContainerGap()
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
@@ -227,17 +267,19 @@ ArrayList<Posts> userPosts = postManager.getPostOfUser(userID);
                             .addComponent(bioText, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 102, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(changeBio, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 101, javax.swing.GroupLayout.PREFERRED_SIZE)))
                     .addComponent(jLabel6, javax.swing.GroupLayout.PREFERRED_SIZE, 153, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 40, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 34, Short.MAX_VALUE)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 378, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 214, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 1467, Short.MAX_VALUE)
-                .addComponent(jScrollBar1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(91, 91, 91))
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addComponent(changePassword)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jButton1)
+                .addContainerGap())
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jScrollBar1, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
@@ -265,8 +307,10 @@ ArrayList<Posts> userPosts = postManager.getPostOfUser(userID);
                 .addGap(18, 18, 18)
                 .addComponent(changeBio)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jButton4)
-                .addContainerGap(1589, Short.MAX_VALUE))
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(changePassword)
+                    .addComponent(jButton1))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -274,22 +318,25 @@ ArrayList<Posts> userPosts = postManager.getPostOfUser(userID);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 12, Short.MAX_VALUE))
+                .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addContainerGap())
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
                 .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(347, Short.MAX_VALUE))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
+    private void changePasswordActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_changePasswordActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jButton4ActionPerformed
+        ChangePassword change=new ChangePassword(userID,users);
+        
+    }//GEN-LAST:event_changePasswordActionPerformed
 
     private void bioTextActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bioTextActionPerformed
         // TODO add your handling code here:
@@ -301,7 +348,7 @@ ArrayList<Posts> userPosts = postManager.getPostOfUser(userID);
         if (result == JFileChooser.APPROVE_OPTION) {
             profileImageFile = fileChooser.getSelectedFile();
             String profilePhotoPath = profileImageFile.getAbsolutePath();
-            p.updateProfileP(profile, profilePhotoPath);
+            pm.updateProfileP(profile, profilePhotoPath,userID);
             updateProfileUI(profilePhotoPath);
         }
 
@@ -316,7 +363,7 @@ ArrayList<Posts> userPosts = postManager.getPostOfUser(userID);
             String coverPhotoPath = coverImageFile.getAbsolutePath();
 
             // Update cover photo and refresh UI
-            p.updateCoverP(profile, coverPhotoPath);
+            pm.updateCoverP(profile, coverPhotoPath,userID);
             updateCoverUI(coverPhotoPath);
         }
     }//GEN-LAST:event_coverButtonActionPerformed
@@ -326,7 +373,7 @@ ArrayList<Posts> userPosts = postManager.getPostOfUser(userID);
 
         if (!newBio.isEmpty()) {
 
-            bio.updateBio(profile, newBio);  // Update the bio
+            pm.updateBio(profile, newBio,userID);  // Update the bio
             JOptionPane.showMessageDialog(this, "Bio updated successfully!");
             bioText.setText(newBio);
         } else {
@@ -334,6 +381,13 @@ ArrayList<Posts> userPosts = postManager.getPostOfUser(userID);
         }
 
     }//GEN-LAST:event_changeBioActionPerformed
+
+    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+        // TODO add your handling code here:
+        //NewsFeedFrame n=new NewsFeedFrame();
+        //n.setVisible(true);
+        this.dispose();
+    }//GEN-LAST:event_jButton1ActionPerformed
 
     private void updateProfileUI(String photoPath) {
         ImageIcon icon = new ImageIcon(photoPath);
@@ -375,7 +429,7 @@ ArrayList<Posts> userPosts = postManager.getPostOfUser(userID);
         /* Create and display the form */
         java.awt.EventQueue.invokeLater(new Runnable() {
             public void run() {
-                new profileframe(post).setVisible(true);
+           //     new profileframe(post).setVisible(true);
             }
         });
     }
@@ -383,8 +437,9 @@ ArrayList<Posts> userPosts = postManager.getPostOfUser(userID);
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JTextField bioText;
     private javax.swing.JButton changeBio;
+    private javax.swing.JButton changePassword;
     private javax.swing.JButton coverButton;
-    private javax.swing.JButton jButton4;
+    private javax.swing.JButton jButton1;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
@@ -393,7 +448,6 @@ ArrayList<Posts> userPosts = postManager.getPostOfUser(userID);
     private javax.swing.JLabel jLabel6;
     private javax.swing.JList<String> jList1;
     private javax.swing.JPanel jPanel1;
-    private javax.swing.JScrollBar jScrollBar1;
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JButton profileButton;
     // End of variables declaration//GEN-END:variables

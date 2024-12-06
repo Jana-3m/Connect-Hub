@@ -4,6 +4,10 @@
  */
 package connect_hub;
 
+import frontend.UserMainFrame;
+import java.time.LocalDate;
+import java.util.ArrayList;
+
 
 
 
@@ -22,7 +26,25 @@ public class Connect_Hub {
        // LocalDate parsed = LocalDate.parse("2004-12-02");
         //User u=new User("jana@gmail.co","jh","190a",parsed,"ol");
         //System.out.println("status: "+u.getStatus());
-        UserMainFrame ur=new UserMainFrame();
+       UserMainFrame ur=new UserMainFrame();
+    ArrayList<Posts> posts = new ArrayList<>();
+    PostManager postManager=new PostManager(posts);
+    Content content1 = new Content("1", "1", "This is post 1", LocalDate.now(), "C:\\Users\\HP\\Documents\\Programming 2\\Connect-Hub\\src\\connect_hub\\blankcover.jpeg");
+       
+        Content c = new Content("1", "1", "recent add post", LocalDate.now(), "C:\\Users\\HP\\Documents\\Programming 2\\Connect-Hub\\src\\connect_hub\\blankcover.jpeg");
+        Content content2 = new Content("2", "2", "This is post 2", LocalDate.now(), "C:\\Users\\HP\\Documents\\Programming 2\\Connect-Hub\\src\\connect_hub\\blankcover.jpeg");
+        posts.add(new Posts(c));
+        posts.add(new Posts(content1));
+        posts.add(new Posts(content2));
+
+       postManager.saveToFile(posts);
+
+        
+        ArrayList<Posts> loadedPosts = postManager.readPosts();
+        for (Posts post : loadedPosts) {
+            System.out.println(post.getContent().getContent()); 
+        }
+       
     } 
 }   
       

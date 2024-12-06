@@ -4,9 +4,11 @@
  */
 package frontend;
 
-import connect_hub.LoadLists;
+import connect_hub.UserManager;
 import connect_hub.User;
 import connect_hub.PasswordHashing;
+import connect_hub.Posts;
+import connect_hub.profileframe;
 import java.util.ArrayList;
 import javax.swing.JOptionPane;
 
@@ -162,6 +164,9 @@ public class LoginForm extends javax.swing.JFrame {
         found=true;
         JOptionPane.showMessageDialog(this, "Login successful");
        // new NewsFeedFrame(users.get(i).getUserId(),users);
+       Posts post=new Posts();
+      // System.out.println("el id : "+users.get(i).getUserId());
+       new profileframe(post,users,users.get(i).getUserId());
        dispose();
         break;
     }

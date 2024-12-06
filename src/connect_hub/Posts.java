@@ -26,7 +26,10 @@ public class Posts {
        // p=new ArrayList<>();
        // p.add(this);
     }
-
+public Posts()
+{
+    
+}
     //setters
     public void setContent(Content content) {
         this.content = content;

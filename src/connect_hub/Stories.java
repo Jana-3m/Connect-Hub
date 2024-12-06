@@ -40,12 +40,12 @@ public class Stories {
         long hoursElapsed = ChronoUnit.HOURS.between(timeStamp.atStartOfDay(), ld.atStartOfDay());
         return hoursElapsed >= 24;
     }
-    public JSONObject toJson() {
+   /* public JSONObject toJson() {
         JSONObject json = new JSONObject();
         json.put("type", "story"); 
         json.put("content", content.toJson());
         return json;
-    }
+    } 
     //database handling added
     public void saveToFile() {
     String fileName = "stories.json";
@@ -57,6 +57,6 @@ public class Stories {
         writer.close();
     } catch (IOException e) {
         System.out.println("Error saving story to file: " + e.getMessage());
-    }
-}}
+    } */
+}
 

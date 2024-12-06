@@ -1,16 +1,23 @@
 [
       {
             "date": "2024-12-06",
-            "image": "D:\\New folder (2)\\Connect-Hub\\src\\connect_hub\\blankcover.JPEG",
+            "image": "C:\\Users\\HP\\Documents\\Programming 2\\Connect-Hub\\src\\connect_hub\\blankcover.jpeg",
             "contentId": "1",
-            "authorId": "user1",
+            "authorId": "1",
+            "content": "recent add post"
+      },
+      {
+            "date": "2024-12-06",
+            "image": "C:\\Users\\HP\\Documents\\Programming 2\\Connect-Hub\\src\\connect_hub\\blankcover.jpeg",
+            "contentId": "1",
+            "authorId": "1",
             "content": "This is post 1"
       },
       {
             "date": "2024-12-06",
-            "image": "D:\\New folder (2)\\Connect-Hub\\src\\connect_hub\\blankcover.JPEG",
+            "image": "C:\\Users\\HP\\Documents\\Programming 2\\Connect-Hub\\src\\connect_hub\\blankcover.jpeg",
             "contentId": "2",
-            "authorId": "user2",
+            "authorId": "2",
             "content": "This is post 2"
       }
 ]
