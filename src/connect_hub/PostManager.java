@@ -36,7 +36,7 @@ public class PostManager {
         ArrayList<Posts> userP = new ArrayList<>(); // list of user posts
         for (int i = 0; i < allposts.size(); i++) {
             post = allposts.get(i); //get the post from the list
-            //System.out.println("el user id el ar3a :"+userID);
+            //System.out.println("el user id :"+userID);
             String id=String.valueOf(userID);
           // System.out.println("el author id ya jana "+post.getContent().getAuthorId());
           // System.out.println("el user id :"+id);
