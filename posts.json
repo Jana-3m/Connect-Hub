@@ -1,36 +1,16 @@
-{
-      "Comments": [
-            {"content": {
-                  "timeStamp": "2024-12-05",
-                  "contentId": "C001",
-                  "authorId": "Commenter001",
-                  "content": "This is a comment."
-            }},
-            {"content": {
-                  "timeStamp": "2024-12-05",
-                  "contentId": "C002",
-                  "authorId": "Commenter002",
-                  "content": "This is another comment."
-            }},
-            {"content": {
-                  "timeStamp": "2024-12-05",
-                  "contentId": "C041",
-                  "authorId": "Commenter001",
-                  "content": "TSSSSSSSSment."
-            }},
-            {"content": {
-                  "timeStamp": "2024-12-05",
-                  "contentId": "C002",
-                  "authorId": "Commenter002",
-                  "content": "This FHJDSIDJK comment."
-            }}
-      ],
-      "type": "post",
-      "content": {
-            "contentId": "P001",
-            "authorId": "Author001",
-            "content": "AAAAAAA.",
-            "timestamp": "2024-12-05"
+[
+      {
+            "date": "2024-12-06",
+            "image": "D:\\New folder (2)\\Connect-Hub\\src\\connect_hub\\blankcover.JPEG",
+            "contentId": "1",
+            "authorId": "user1",
+            "content": "This is post 1"
       },
-      "likes": 2000
-}
+      {
+            "date": "2024-12-06",
+            "image": "D:\\New folder (2)\\Connect-Hub\\src\\connect_hub\\blankcover.JPEG",
+            "contentId": "2",
+            "authorId": "user2",
+            "content": "This is post 2"
+      }
+]

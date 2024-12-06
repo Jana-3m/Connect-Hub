@@ -18,14 +18,15 @@ public class Content {
     private String authorId;
     private String content;
     private LocalDate timeStamp;
-    
+    private String image;
 
     //constructor
-    public Content(String contentId,String authorId,String content,LocalDate timeStamp) {
+    public Content(String contentId,String authorId,String content,LocalDate timeStamp,String image) {
         setContentId(contentId);
         setAuthorId(authorId);
         setContent(content);
         setTimeStamp(timeStamp);
+        this.image=image;
     }
 
     //setters
@@ -45,6 +46,10 @@ public class Content {
         this.timeStamp = timeStamp;
     }
 
+    public void setImage(String image) {
+        this.image = image;
+    }
+
     //getters
     public String getContentId() {
         return contentId;
@@ -61,18 +66,16 @@ public class Content {
     public LocalDate getTimeStamp() {
         return timeStamp;
     }
+
+    public String getImage() {
+        return image;
+    }
+    
     //database handling added
     public String dateToStringFormat(LocalDate timeStamp)  //resolving inaccessible object Exception
     {
         DateTimeFormatter f=DateTimeFormatter.ofPattern("yyyy-MM-dd");
         return timeStamp.format(f);
     }
-    public JSONObject toJson() {
-        JSONObject json = new JSONObject();
-        json.put("contentId", contentId);
-        json.put("authorId", authorId);
-        json.put("content", content);
-        json.put("timestamp", dateToStringFormat(timeStamp)); // Store the formatted date
-        return json;
-    }
+  
 }

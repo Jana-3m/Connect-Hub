@@ -6,6 +6,7 @@ package connect_hub;
 
 import org.json.JSONObject;
 import java.io.*;
+import java.time.LocalDateTime;
 import java.util.*;
 
 /**
@@ -13,19 +14,17 @@ import java.util.*;
  * @author USER
  */
 public class Posts {
-    private static ArrayList<Posts> p;
+  
     private Content content;
-    private int likes;
-    private ArrayList<Comments> comments;
+    
+   
 
     //constructor
-    public Posts(Content content, ArrayList<Comments> comments, int likes) {
+    public Posts(Content content) {
         setContent(content);
-        this.comments = new ArrayList<>();
-        setComments(comments);
-        setLikes(likes);
-        p=new ArrayList<>();
-        p.add(this);
+       
+       // p=new ArrayList<>();
+       // p.add(this);
     }
 
     //setters
@@ -33,51 +32,34 @@ public class Posts {
         this.content = content;
     }
 
-    public void setLikes(int likes) {
-        this.likes = likes;
-    }
+    
+    //database handling added
+     //public JSONObject toJson() {
+        //JSONObject json = new JSONObject();
+        //json.put("type", "post"); 
+        //json.put("content", content.toJson());
+        //json.put("likes", likes);
+        //json.put("Comments",comments);
+      //  return json;
+    //}
+    //public void saveToFile() {
+    //St/ring fileName = "posts.json";
 
-    public void setComments(ArrayList<Comments> comments) {
+    //try {
+        //FileWriter writer = new FileWriter(fileName);
+        //writer.write(toJson().toString(6));
+      //  writer.close();
+    //} catch (IOException e) {
+    //    System.out.println("Error saving post to file: " + e.getMessage());
+  //  }
+//}
 
-        this.comments = comments;
-    }
-
-    //getters
     public Content getContent() {
         return content;
     }
 
-    public ArrayList<Comments> getComments() {
-        return comments;
-    }
 
-    public int getLikes() {
-        return likes;
-    }
-
-    public void addComments(Comments comment) {
-        comments.add(comment);
-    }
-    //database handling added
-     public JSONObject toJson() {
-        JSONObject json = new JSONObject();
-        json.put("type", "post"); 
-        json.put("content", content.toJson());
-        json.put("likes", likes);
-        json.put("Comments",comments);
-        return json;
-    }
-    public void saveToFile() {
-    String fileName = "posts.json";
-
-    try {
-        FileWriter writer = new FileWriter(fileName);
-        writer.write(toJson().toString(6));
-        writer.close();
-    } catch (IOException e) {
-        System.out.println("Error saving post to file: " + e.getMessage());
-    }
-}}
+}
          
          /*String jsonfile= g.toJson(p);
          try (BufferedWriter w = new BufferedWriter (new FileWriter (fileName)))

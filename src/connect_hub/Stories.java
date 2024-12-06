@@ -51,6 +51,7 @@ public class Stories {
     String fileName = "stories.json";
 
     try {
+        
         FileWriter writer = new FileWriter(fileName);
         writer.write(toJson().toString(6));
         writer.close();
