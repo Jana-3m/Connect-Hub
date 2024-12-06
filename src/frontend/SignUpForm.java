@@ -7,6 +7,7 @@ package frontend;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.type.TypeFactory;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import connect_hub.LoadLists;
 import connect_hub.User;
 import connect_hub.PasswordHashing;
 import java.io.File;
@@ -32,9 +33,11 @@ public class SignUpForm extends javax.swing.JFrame {
      */
     PasswordHashing v;
     User u;
-    public SignUpForm() {
+    ArrayList<User> users;
+    public SignUpForm(ArrayList<User> users) {
         initComponents();
         setVisible(true);
+        this.users=users;
         v=new PasswordHashing(); 
        
     }
@@ -43,8 +46,7 @@ public class SignUpForm extends javax.swing.JFrame {
     {
     String emailRegex="^[a-zA-Z0-9_+&-]+(?:\\.[a-zA-Z0-9_+&-]+)*@(?:[a-zA-Z0-9-]+\\.)+[a-zA-Z]{2,7}$"; //email format
     Pattern pattern=Pattern.compile(emailRegex);    //create a pattern object from the regular email expression
-    Matcher match=pattern.matcher(entry);          //matcher object that holds info about the string and pattern
-       
+    Matcher match=pattern.matcher(entry);          //matcher object that holds info about the string and pattern     
     return match.matches();                         //returns true if they're matching
        
     }
@@ -237,7 +239,7 @@ public byte[] generateSalt() {
 
     if( email.isEmpty() || username.isEmpty() || password.isEmpty() )
          JOptionPane.showMessageDialog(this,"Some Fileds are empty!","Error", JOptionPane.ERROR_MESSAGE);
-    if( dayInput.getSelectedIndex()==0 || monthInput.getSelectedIndex()==0 || yearInput.getSelectedIndex()==0)
+    else   if( dayInput.getSelectedIndex()==0 || monthInput.getSelectedIndex()==0 || yearInput.getSelectedIndex()==0)
          JOptionPane.showMessageDialog(this,"Choose a birth date!","Error", JOptionPane.ERROR_MESSAGE);
     else
     { 
@@ -249,7 +251,19 @@ public byte[] generateSalt() {
     int year = Integer.parseInt(yearst);  
     LocalDate date= LocalDate.of(year,month,day);
       
-    
+  
+   for(int i=0; i<users.size(); i++)
+       if(email.equalsIgnoreCase(users.get(i).getEmail()))
+       {  JOptionPane.showMessageDialog(this,"This Email ALready Exists!","Error", JOptionPane.ERROR_MESSAGE);
+       return;
+       }
+   
+   
+   for(int i=0; i<users.size(); i++)
+     if(username.equals(users.get(i).getUsername()))
+    {  JOptionPane.showMessageDialog(this,"This Username ALready Exists!","Error", JOptionPane.ERROR_MESSAGE);
+       return;
+       }  
    
      if(!isEmailValid(email))
         JOptionPane.showMessageDialog(this,"Email Format Invalid!","Error", JOptionPane.ERROR_MESSAGE);
@@ -267,13 +281,13 @@ public byte[] generateSalt() {
       try{
           
       File file=new File("Users.json");
-      ArrayList<User> users=new ArrayList<>();
       if( file.exists()&& file.length()>0)
       {
        users = mapper.readValue(file, TypeFactory.defaultInstance().constructCollectionType(ArrayList.class, User.class)); 
       }
       
        users.add(u);
+       
       mapper.writeValue(file, users);
       
       JOptionPane.showMessageDialog(this,"User "+username+" created successfully");
@@ -351,7 +365,7 @@ public byte[] generateSalt() {
         /* Create and display the form */
         java.awt.EventQueue.invokeLater(new Runnable() {
             public void run() {
-                new SignUpForm().setVisible(true);
+                //new SignUpForm().setVisible(true);
             }
         });
     }

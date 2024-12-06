@@ -4,19 +4,34 @@
  */
 package frontend;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.type.TypeFactory;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import connect_hub.LoadLists;
+import connect_hub.User;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.util.ArrayList;
+
 /**
  *
  * @author HP
  */
-public class UserMainFrame extends javax.swing.JFrame {
+public class UserMainFrame extends javax.swing.JFrame  {
 
     /**
      * Creates new form UserMainFrame
      */
+    ArrayList<User> users;
+    LoadLists l;
     public UserMainFrame() {
         initComponents();
         setVisible(true);
+        l=new LoadLists();
     }
+
+
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -79,13 +94,15 @@ public class UserMainFrame extends javax.swing.JFrame {
 
     private void LoginActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_LoginActionPerformed
         // TODO add your handling code here:
-        LoginForm l=new LoginForm();
+         users=l.loadUsersList();
+        LoginForm login=new LoginForm(users);
         
     }//GEN-LAST:event_LoginActionPerformed
 
     private void SignInActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_SignInActionPerformed
         // TODO add your handling code here:
-SignUpForm s=new SignUpForm();
+       users=l.loadUsersList();
+SignUpForm s=new SignUpForm(users);
 
         
     }//GEN-LAST:event_SignInActionPerformed

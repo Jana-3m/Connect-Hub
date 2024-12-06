@@ -5,15 +5,7 @@
 package connect_hub;
 
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
 import java.time.LocalDate;
-import java.time.Period;
-import java.util.Base64;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  *
@@ -27,12 +19,11 @@ public class User {
     private String password;
     private LocalDate dateOfBirth;
     private String status;
-    private PasswordHashing v;
-    
+    private static int count;  //last user's id
 
       public User(String email, String username,String password,LocalDate dateOfBirth, String status)
 {
-    v=new PasswordHashing();
+    new PasswordHashing();
      setUserId();
      setEmail(email);
      setUsername(username);
@@ -40,15 +31,29 @@ public class User {
      setDateOfBirth(dateOfBirth);
      setStatus(status);
 }
-    public User()
-    {
-       v=new PasswordHashing();  
-    }
+   
+    public User() {
+        //default constructor is required by jackson
+       // setUserId();
+    }    
+      
+      
       public final void setUserId()
   {
-    userId++;  
+    userId=++count;  
     System.out.println("id:"+userId);
   }
+      
+      public int getUserId()
+      {
+          return userId;
+      }
+      
+      public static void setCount(int c)
+  {
+    count=c;        
+    }           
+      
       
  public final void setEmail(String email)
   {
