@@ -4,29 +4,121 @@
  */
 package connect_hub;
 
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
+import java.awt.Component;
 import java.awt.Image;
+import java.awt.TextArea;
 import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.FileReader;
 import java.io.IOException;
+import java.io.Reader;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javax.imageio.ImageIO;
+import javax.swing.DefaultListCellRenderer;
+import javax.swing.DefaultListModel;
 import javax.swing.ImageIcon;
 import javax.swing.JFileChooser;
+import javax.swing.JLabel;
+import javax.swing.JList;
 import javax.swing.JOptionPane;
+import javax.swing.JTextArea;
 
 /**
  *
  * @author HP
  */
 public class profileframe extends javax.swing.JFrame {
-Profile profile;
-photoUpdateImp p;
-BioUpdateImp bio;
-private File profileImageFile, coverImageFile;
-    public profileframe() {
-        profile = new Profile(); // Initialize the Profile object
-    p = new photoUpdateImp(); 
-    bio = new BioUpdateImp();
+
+    Profile profile;
+    photoUpdateImp p;
+    BioUpdateImp bio;
+    PostManager postManager;
+    static Posts post;
+    ArrayList<Posts> posts;
+    private File profileImageFile, coverImageFile;
+
+    public profileframe(Posts post) {
         initComponents();
+        this.post=post;
+        profile = new Profile(); // Initialize the Profile object
+        p = new photoUpdateImp();
+        bio = new BioUpdateImp();
+        postManager = new PostManager(new ArrayList<Posts>());
+        posts = new ArrayList<>();
+        loadAllposts();
+
     }
+public void loadAllposts(){
+    String userID="user1";
+  DefaultListModel <String> list=new DefaultListModel<>();
+ArrayList<Posts> p=PostManager.readPosts();
+ArrayList<Posts> userPosts = postManager.getPostOfUser(userID);
+  for(Posts post:userPosts){
+      String content = post.getContent().getContent();
+        String timestamp = post.getContent().getTimeStamp().toString();  // Get timestamp
+        // Combine both content and timestamp into one string
+        String displayText = content + " - " + timestamp;
+        list.addElement(displayText);
+        
+      
+      ImageIcon i =new ImageIcon(post.getContent().getImage());
+      jLabel5.setIcon(i);
+      jList1.setModel(list);
+      
+  }
+    
+    
+} 
+
+    /*
+         public JSONObject toJson() {
+        JSONObject json = new JSONObject();
+        json.put("type", "post"); 
+        json.put("content", post.getContent().toJson());
+        json.put("likes", post.getLikes());
+        json.put("Comments",post.getComments());
+        return json;
+    }
+    public void saveToFile() {
+    String fileName = "posts.json";
+
+    try {
+        FileWriter writer = new FileWriter(fileName);
+        writer.write(toJson().toString(6));
+        writer.close();
+    } catch (IOException e) {
+        System.out.println("Error saving post to file: " + e.getMessage());
+    }
+    }
+}
+     */
+   // public void loadPosts(String filePath) {
+      //  filePath = "posts.json";
+       // try (Reader reader = new FileReader(filePath)) {
+            //reader.read()
+
+           // Gson gson = new Gson();
+           // java.lang.reflect.Type postListType = new TypeToken<ArrayList<Posts>>() {
+         //   }.getType();
+
+       /// } catch (FileNotFoundException ex) {
+        //    Logger.getLogger(profileframe.class.getName()).log(Level.SEVERE, null, ex);
+       // } catch (IOException ex) {
+       //     Logger.getLogger(profileframe.class.getName()).log(Level.SEVERE, null, ex);
+       // }
+       // for (Posts posts : posts) {
+          //  postArea.setText(post.toString());
+         //   postArea.setEditable(false);
+            //add(postArea);
+
+       // }
+
+   // }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -38,24 +130,25 @@ private File profileImageFile, coverImageFile;
     private void initComponents() {
 
         jPanel1 = new javax.swing.JPanel();
-        jLabel1 = new javax.swing.JLabel();
         profileButton = new javax.swing.JButton();
         jLabel2 = new javax.swing.JLabel();
         coverButton = new javax.swing.JButton();
-        jLabel3 = new javax.swing.JLabel();
         changeBio = new javax.swing.JButton();
         jButton4 = new javax.swing.JButton();
         bioText = new javax.swing.JTextField();
-        editProfileP = new javax.swing.JButton();
-        editCoverp = new javax.swing.JButton();
+        jScrollBar1 = new javax.swing.JScrollBar();
+        jScrollPane2 = new javax.swing.JScrollPane();
+        jList1 = new javax.swing.JList<>();
+        jLabel1 = new javax.swing.JLabel();
+        jLabel3 = new javax.swing.JLabel();
+        jLabel5 = new javax.swing.JLabel();
+        jLabel4 = new javax.swing.JLabel();
+        jLabel6 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));
         jPanel1.setBorder(javax.swing.BorderFactory.createCompoundBorder());
-
-        jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
-        jLabel1.setText("profile photo");
 
         profileButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/connect_hub/111.PNG"))); // NOI18N
         profileButton.setText("jButton1");
@@ -75,9 +168,6 @@ private File profileImageFile, coverImageFile;
                 coverButtonActionPerformed(evt);
             }
         });
-
-        jLabel3.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        jLabel3.setText("Bio");
 
         changeBio.setText("change bio");
         changeBio.addActionListener(new java.awt.event.ActionListener() {
@@ -100,14 +190,20 @@ private File profileImageFile, coverImageFile;
             }
         });
 
-        editProfileP.setText("change profile photo");
-        editProfileP.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                editProfilePActionPerformed(evt);
-            }
-        });
+        jScrollPane2.setViewportView(jList1);
 
-        editCoverp.setText("change cover photo");
+        jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
+        jLabel1.setText("profile photo");
+
+        jLabel3.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        jLabel3.setText("Bio");
+
+        jLabel5.setIcon(new javax.swing.ImageIcon(getClass().getResource("/connect_hub/111.PNG"))); // NOI18N
+        jLabel5.setOpaque(true);
+
+        jLabel4.setText("click to edit");
+
+        jLabel6.setText("click to edit");
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -115,52 +211,62 @@ private File profileImageFile, coverImageFile;
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGap(93, 93, 93)
-                        .addComponent(jButton4))
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addContainerGap()
-                        .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 98, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addGap(0, 1722, Short.MAX_VALUE))
-            .addGroup(jPanel1Layout.createSequentialGroup()
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel1)
-                    .addComponent(editProfileP)
-                    .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 133, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(coverButton, javax.swing.GroupLayout.PREFERRED_SIZE, 106, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(editCoverp)
                     .addComponent(profileButton, javax.swing.GroupLayout.PREFERRED_SIZE, 82, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(coverButton, javax.swing.GroupLayout.PREFERRED_SIZE, 106, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                        .addGroup(jPanel1Layout.createSequentialGroup()
+                            .addGap(3, 3, 3)
+                            .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 133, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addComponent(jLabel3, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 98, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(jButton4)
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addContainerGap()
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(bioText, javax.swing.GroupLayout.PREFERRED_SIZE, 102, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(changeBio, javax.swing.GroupLayout.PREFERRED_SIZE, 101, javax.swing.GroupLayout.PREFERRED_SIZE))))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                            .addComponent(jLabel4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(jLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(bioText, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 102, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(changeBio, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 101, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                    .addComponent(jLabel6, javax.swing.GroupLayout.PREFERRED_SIZE, 153, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 40, Short.MAX_VALUE)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 378, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 214, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 1467, Short.MAX_VALUE)
+                .addComponent(jScrollBar1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(91, 91, 91))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jScrollBar1, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addGroup(jPanel1Layout.createSequentialGroup()
-                .addGap(17, 17, 17)
-                .addComponent(jLabel1)
-                .addGap(16, 16, 16)
-                .addComponent(profileButton, javax.swing.GroupLayout.PREFERRED_SIZE, 87, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(18, 18, 18)
-                .addComponent(editProfileP)
-                .addGap(26, 26, 26)
-                .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 16, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(coverButton, javax.swing.GroupLayout.PREFERRED_SIZE, 67, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(editCoverp)
-                .addGap(32, 32, 32)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                        .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 215, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 70, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(24, 24, 24))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addGap(22, 22, 22)
+                        .addComponent(jLabel1)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(profileButton, javax.swing.GroupLayout.PREFERRED_SIZE, 87, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jLabel4)
+                        .addGap(25, 25, 25)
+                        .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 16, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(5, 5, 5)
+                        .addComponent(coverButton, javax.swing.GroupLayout.PREFERRED_SIZE, 67, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jLabel6)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)))
                 .addComponent(jLabel3)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGap(1, 1, 1)
                 .addComponent(bioText, javax.swing.GroupLayout.PREFERRED_SIZE, 57, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGap(18, 18, 18)
                 .addComponent(changeBio)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 404, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jButton4)
-                .addContainerGap())
+                .addContainerGap(1589, Short.MAX_VALUE))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -168,16 +274,14 @@ private File profileImageFile, coverImageFile;
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
                 .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGap(0, 12, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addGap(14, 14, 14)
                 .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(295, Short.MAX_VALUE))
+                .addContainerGap(347, Short.MAX_VALUE))
         );
 
         pack();
@@ -191,60 +295,56 @@ private File profileImageFile, coverImageFile;
         // TODO add your handling code here:
     }//GEN-LAST:event_bioTextActionPerformed
 
-    private void editProfilePActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_editProfilePActionPerformed
-
-    }//GEN-LAST:event_editProfilePActionPerformed
-
     private void profileButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_profileButtonActionPerformed
-          JFileChooser fileChooser = new JFileChooser();
-                int result = fileChooser.showOpenDialog(this);
-                if (result == JFileChooser.APPROVE_OPTION) {
-     profileImageFile = fileChooser.getSelectedFile();
-  String profilePhotoPath = profileImageFile.getAbsolutePath();
-p.updateProfileP(profile, profilePhotoPath);
-       updateProfileUI(profilePhotoPath);
-                }
-            
+        JFileChooser fileChooser = new JFileChooser();
+        int result = fileChooser.showOpenDialog(this);
+        if (result == JFileChooser.APPROVE_OPTION) {
+            profileImageFile = fileChooser.getSelectedFile();
+            String profilePhotoPath = profileImageFile.getAbsolutePath();
+            p.updateProfileP(profile, profilePhotoPath);
+            updateProfileUI(profilePhotoPath);
+        }
+
     }//GEN-LAST:event_profileButtonActionPerformed
 
     private void coverButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_coverButtonActionPerformed
-          // Open file chooser for cover photo
-                JFileChooser fileChooser = new JFileChooser();
-                int result = fileChooser.showOpenDialog(this);
-                if (result == JFileChooser.APPROVE_OPTION) {
-                    coverImageFile = fileChooser.getSelectedFile();
-                    String coverPhotoPath = coverImageFile.getAbsolutePath();
+        // Open file chooser for cover photo
+        JFileChooser fileChooser = new JFileChooser();
+        int result = fileChooser.showOpenDialog(this);
+        if (result == JFileChooser.APPROVE_OPTION) {
+            coverImageFile = fileChooser.getSelectedFile();
+            String coverPhotoPath = coverImageFile.getAbsolutePath();
 
-                    // Update cover photo and refresh UI
-                    p.updateCoverP(profile, coverPhotoPath);
-                    updateCoverUI(coverPhotoPath);
-                }
+            // Update cover photo and refresh UI
+            p.updateCoverP(profile, coverPhotoPath);
+            updateCoverUI(coverPhotoPath);
+        }
     }//GEN-LAST:event_coverButtonActionPerformed
 
     private void changeBioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_changeBioActionPerformed
-     String newBio = bioText.getText();  // Get new bio from the Text Field
+        String newBio = bioText.getText();  // Get new bio from the Text Field
 
-    if (!newBio.isEmpty()) {
-       
-        bio.updateBio(profile, newBio);  // Update the bio
-        JOptionPane.showMessageDialog(this, "Bio updated successfully!");
-        bioText.setText(newBio); 
-    } else {
-        JOptionPane.showMessageDialog(this, "Please enter a bio.");
-    }
+        if (!newBio.isEmpty()) {
+
+            bio.updateBio(profile, newBio);  // Update the bio
+            JOptionPane.showMessageDialog(this, "Bio updated successfully!");
+            bioText.setText(newBio);
+        } else {
+            JOptionPane.showMessageDialog(this, "Please enter a bio.");
+        }
 
     }//GEN-LAST:event_changeBioActionPerformed
- 
+
     private void updateProfileUI(String photoPath) {
         ImageIcon icon = new ImageIcon(photoPath);
         profileButton.setIcon(icon);  // Update the button's icon
     }
 
-    
     private void updateCoverUI(String photoPath) { //to update the cover photo button
         ImageIcon icon = new ImageIcon(photoPath);
         coverButton.setIcon(icon);  // Update the buttonicon
     }
+
     /**
      * @param args the command line arguments
      */
@@ -275,7 +375,7 @@ p.updateProfileP(profile, profilePhotoPath);
         /* Create and display the form */
         java.awt.EventQueue.invokeLater(new Runnable() {
             public void run() {
-                new profileframe().setVisible(true);
+                new profileframe(post).setVisible(true);
             }
         });
     }
@@ -284,13 +384,17 @@ p.updateProfileP(profile, profilePhotoPath);
     private javax.swing.JTextField bioText;
     private javax.swing.JButton changeBio;
     private javax.swing.JButton coverButton;
-    private javax.swing.JButton editCoverp;
-    private javax.swing.JButton editProfileP;
     private javax.swing.JButton jButton4;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel4;
+    private javax.swing.JLabel jLabel5;
+    private javax.swing.JLabel jLabel6;
+    private javax.swing.JList<String> jList1;
     private javax.swing.JPanel jPanel1;
+    private javax.swing.JScrollBar jScrollBar1;
+    private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JButton profileButton;
     // End of variables declaration//GEN-END:variables
 }
