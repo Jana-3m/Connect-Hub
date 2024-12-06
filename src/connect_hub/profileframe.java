@@ -34,7 +34,7 @@ import javax.swing.JTextArea;
  */
 public class profileframe extends javax.swing.JFrame {
 
-    Profile profile;
+   Profile profile;
    // photoUpdateImp p;
     //BioUpdateImp bio;
     PostManager postManager;
@@ -84,10 +84,7 @@ ArrayList<Posts> userPosts = postManager.getPostOfUser(u);
       jLabel5.setIcon(i);
       jList1.setModel(list);
       
-  }
-    
-    
-}
+  }}
 public void displayProfilePhoto() {
     // Get the current user's profile photo from the profile list
     Profile currentProfile = profiles.get(userID - 1); // Assuming userID corresponds to the profile index
