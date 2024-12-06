@@ -1,9 +1,16 @@
-{
-      "type": "story",
-      "content": {
-            "contentId": "S006",
-            "authorId": "Author001",
-            "content": "This is a test STORY content.",
-            "timestamp": "2024-12-05"
+[
+      {
+            "date": "2024-12-06",
+            "image": "path/to/image1.jpg",
+            "contentId": "S1001",
+            "authorId": "User1",
+            "content": "This is the first story!"
+      },
+      {
+            "date": "2024-12-06",
+            "image": "path/to/image2.jpg",
+            "contentId": "S1002",
+            "authorId": "User2",
+            "content": "This is the second story!"
       }
-}
+]

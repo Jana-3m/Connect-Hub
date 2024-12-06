@@ -15,8 +15,8 @@ private String Bio;
 
  public Profile() {
         // Set default profile and cover photos and bio
-        this.profilePhoto = "D:\\New folder (2)\\Connect-Hub\\src\\connect_hub.jpg";  // Path of default profile photo
-        this.coverPhoto = "D:\\New folder (2)\\Connect-Hub\\src\\connect_hub.jpg";      // Path of default cover photo
+        this.profilePhoto = "C:\\Users\\USER\\Documents\\GitHub\\Connect-Hub\\src\\connect_hub\\111.PNG";  // Path of default profile photo
+        this.coverPhoto = "C:\\Users\\USER\\Documents\\GitHub\\Connect-Hub\\src\\connect_hub\\blankcover.jpeg";      // Path of default cover photo
         this.Bio = "This is a default bio.";            // Default bio 
     }
  public Profile(String profilePhoto, String coverPhoto, String Bio) {

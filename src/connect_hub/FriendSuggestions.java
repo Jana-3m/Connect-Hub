@@ -37,6 +37,7 @@ private String currentUserId; // Current user's ID
      * @return An ArrayList of user IDs who are suggested as friends.
      */
     public ArrayList<String> suggestFriends() {
+        
         ArrayList<String> suggestions = new ArrayList<>();
 
         try {
