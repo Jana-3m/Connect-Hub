@@ -4,16 +4,10 @@
  */
 package frontend;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.type.TypeFactory;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import connect_hub.LoadLists;
 import connect_hub.User;
 import connect_hub.PasswordHashing;
-import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Base64;
 import javax.swing.JOptionPane;
 
 /**
@@ -26,10 +20,13 @@ public class LoginForm extends javax.swing.JFrame {
      * Creates new form LoginForm
      */
     PasswordHashing v;
-    public LoginForm() {
+     ArrayList<User> users;
+    public LoginForm(ArrayList<User> users) {
         initComponents();
         setVisible(true);
         v=new PasswordHashing();
+        this.users=users;
+      
     }
 
     /**
@@ -146,11 +143,7 @@ public class LoginForm extends javax.swing.JFrame {
         JOptionPane.showMessageDialog(this, "Some Fields are empty!", "Error", JOptionPane.ERROR_MESSAGE);
     else
     {
-     try{
-         File file=new File("Users.json");
-         ObjectMapper mapper=new ObjectMapper();
-         mapper.registerModule(new JavaTimeModule());
-         ArrayList<User> users= mapper.readValue(file, TypeFactory.defaultInstance().constructCollectionType(ArrayList.class, User.class));
+       
         boolean found = false;
 
       for (int i=0; i<users.size() ;i++) 
@@ -168,28 +161,17 @@ public class LoginForm extends javax.swing.JFrame {
     {
         found=true;
         JOptionPane.showMessageDialog(this, "Login successful");
-        //new NewsFeedFrame();
+       // new NewsFeedFrame(users.get(i).getUserId(),users);
+       dispose();
         break;
     }
      
           } 
-    }
-
+      }
       if (!found) 
        JOptionPane.showMessageDialog(this, "Incorrect Email or Password!", "Error", JOptionPane.ERROR_MESSAGE);   
 
-   }
-
-     
-     catch(FileNotFoundException e)
-     {
-         e.printStackTrace(); 
      }
-     catch(IOException e)
-     {
-         e.printStackTrace();
-     }
-            }
 
     }//GEN-LAST:event_LoginActionPerformed
 
@@ -223,7 +205,7 @@ public class LoginForm extends javax.swing.JFrame {
         /* Create and display the form */
         java.awt.EventQueue.invokeLater(new Runnable() {
             public void run() {
-                new LoginForm().setVisible(true);
+                //new LoginForm().setVisible(true);
             }
         });
     }
