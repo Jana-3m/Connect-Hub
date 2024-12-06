@@ -3,12 +3,14 @@
     <editor-bookmarks xmlns="http://www.netbeans.org/ns/editor-bookmarks/2" lastBookmarkId="0"/>
     <open-files xmlns="http://www.netbeans.org/ns/projectui-open-files/2">
         <group>
-            <file>file:/C:/Users/HP/Documents/Programming%202/Connect-Hub/src/frontend/UserMainFrame.java</file>
-            <file>file:/C:/Users/HP/Documents/Programming%202/Connect-Hub/src/connect_hub/Connect_Hub.java</file>
-            <file>file:/C:/Users/HP/Documents/Programming%202/Connect-Hub/src/connect_hub/PasswordHashing.java</file>
-            <file>file:/C:/Users/HP/Documents/Programming%202/Connect-Hub/src/frontend/LoginForm.java</file>
-            <file>file:/C:/Users/HP/Documents/Programming%202/Connect-Hub/src/connect_hub/User.java</file>
-            <file>file:/C:/Users/HP/Documents/Programming%202/Connect-Hub/src/frontend/SignUpForm.java</file>
+            <file>file:/C:/Users/Kimo%20Store/Documents/GitHub/Connect-Hub/src/connect_hub/FriendRelationship.java</file>
+            <file>file:/C:/Users/Kimo%20Store/Documents/GitHub/Connect-Hub/src/connect_hub/Posts.java</file>
+            <file>file:/C:/Users/Kimo%20Store/Documents/GitHub/Connect-Hub/src/connect_hub/Connect_Hub.java</file>
+            <file>file:/C:/Users/Kimo%20Store/Documents/GitHub/Connect-Hub/src/connect_hub/BioUpdateImp.java</file>
+            <file>file:/C:/Users/Kimo%20Store/Documents/GitHub/Connect-Hub/src/connect_hub/Profile.java</file>
+            <file>file:/C:/Users/Kimo%20Store/Documents/GitHub/Connect-Hub/src/connect_hub/Comments.java</file>
+            <file>file:/C:/Users/Kimo%20Store/Documents/GitHub/Connect-Hub/src/connect_hub/Content.java</file>
+            <file>file:/C:/Users/Kimo%20Store/Documents/GitHub/Connect-Hub/src/connect_hub/Stories.java</file>
         </group>
     </open-files>
 </project-private>

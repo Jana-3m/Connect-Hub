@@ -12,16 +12,20 @@ import org.json.JSONObject;
  *
  * @author Kimo Store
  */
+
 public class FriendRelationship {
-    String user1Id;
-    String user2Id;
-    LocalDate timeStamp;
+    private String user1Id;
+    private String user2Id;
+    private LocalDate timeStamp;
 
     public FriendRelationship(String user1Id, String user2Id) {
         this.user1Id = user1Id;
         this.user2Id = user2Id;
         this.timeStamp = LocalDate.now();
     }
+
+ 
+    // Getters and Setters
 
     public String getUser1Id() {
         return user1Id;
@@ -46,7 +50,9 @@ public class FriendRelationship {
     public void setTimeStamp(LocalDate timeStamp) {
         this.timeStamp = timeStamp;
     }
-    public String dateToStringFormat(LocalDate timeStamp)  //resolving inaccessible object Exception
+    
+
+     public String dateToStringFormat(LocalDate timeStamp)  //resolving inaccessible object Exception
     {
         DateTimeFormatter f=DateTimeFormatter.ofPattern("yyyy-MM-dd");
         return timeStamp.format(f);
