@@ -4,6 +4,8 @@
  */
 package connect_hub;
 
+import java.io.FileWriter;
+import java.io.IOException;
 import java.util.ArrayList;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -32,5 +34,28 @@ public class GetFriends {
         }
 
         return friends; // Return the list of friends
+        
+    }
+    public void saveToFile(JSONArray friendships) {
+        try (FileWriter file = new FileWriter(friendsFilePath)) {
+            file.write(friendships.toString(4)); 
+            file.flush();
+        } catch (IOException e) {
+            System.err.println("Error saving to file: " + e.getMessage());
+        }
+    }
+
+    // Load the list of friendships from the file
+    public JSONArray loadFromFile() {
+        JSONArray friendships = new JSONArray();
+
+        try {
+            friendships = FileManager.readJsonFile(friendsFilePath); 
+        } catch (Exception e) {
+            System.err.println("Error loading from file: " + e.getMessage());
+        }
+
+        return friendships;
     }
 }
+

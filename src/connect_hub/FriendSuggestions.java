@@ -27,6 +27,7 @@ public class FriendSuggestions{
     }
 
     public ArrayList<String> suggestFriends() {
+        
         ArrayList<String> suggestions = new ArrayList<>();
         try{
         

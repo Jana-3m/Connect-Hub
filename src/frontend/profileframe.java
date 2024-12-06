@@ -2,10 +2,16 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
-package connect_hub;
+package frontend;
 
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
+import connect_hub.ChangePassword;
+import connect_hub.PostManager;
+import connect_hub.Posts;
+import connect_hub.Profile;
+import connect_hub.User;
+import connect_hub.profileManager;
 import java.awt.Component;
 import java.awt.Image;
 import java.awt.TextArea;
@@ -34,19 +40,20 @@ import javax.swing.JTextArea;
  */
 public class profileframe extends javax.swing.JFrame {
 
-   Profile profile;
+    Profile profile;
    // photoUpdateImp p;
     //BioUpdateImp bio;
     PostManager postManager;
     static Posts post;
     ArrayList<Posts> posts;
     private File profileImageFile, coverImageFile;
-    ArrayList<User> users;
+     ArrayList<User> users;
     int userID;
     profileManager pm;
     ArrayList<Profile> profiles; 
     public profileframe(Posts post,ArrayList<User> users, int userID) {
         initComponents();
+        this.setVisible(true);
         this.post=post;
         profile = new Profile(); // Initialize the Profile object
        // p = new photoUpdateImp();
@@ -62,7 +69,7 @@ public class profileframe extends javax.swing.JFrame {
         //load the profile of the current user
         loadAllposts();
         displayProfilePhoto();
-        setVisible(true);
+        
     }
     
 public void loadAllposts(){
@@ -84,7 +91,10 @@ ArrayList<Posts> userPosts = postManager.getPostOfUser(u);
       jLabel5.setIcon(i);
       jList1.setModel(list);
       
-  }}
+  }
+    
+    
+}
 public void displayProfilePhoto() {
     // Get the current user's profile photo from the profile list
     Profile currentProfile = profiles.get(userID - 1); // Assuming userID corresponds to the profile index
@@ -426,7 +436,7 @@ public void handleProfilePhotoUpdate(String newProfilePhotoPath) {
         /* Create and display the form */
         java.awt.EventQueue.invokeLater(new Runnable() {
             public void run() {
-           //     new profileframe(post).setVisible(true);
+            //  new profileframe(post,users,userID).setVisible(true);
             }
         });
     }
