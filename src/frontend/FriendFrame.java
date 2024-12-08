@@ -66,11 +66,11 @@ private UserManager userManager;
 
             },
             new String [] {
-                "Friend"
+                "Friend", "Status"
             }
         ) {
             boolean[] canEdit = new boolean [] {
-                false
+                false, true
             };
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
