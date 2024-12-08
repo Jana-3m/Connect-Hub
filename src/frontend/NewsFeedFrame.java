@@ -43,8 +43,6 @@ private File image;
 private String imagePath="";
 static storiesManager sManager;
 static Stories stories;
-GetFriends g=new GetFriends();
-JSONArray farray;
 UserManager uManager;
     /**
      * Creates new form UserPost
@@ -60,7 +58,7 @@ UserManager uManager;
         this.sManager=new storiesManager(new ArrayList<Stories>());
         loadAllposts();
         loadAllStories();
-        farray=g.loadFromFile();
+       
         uManager=new UserManager(users);
         
     }
