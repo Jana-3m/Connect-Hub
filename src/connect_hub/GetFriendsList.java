@@ -4,6 +4,7 @@
  */
 package connect_hub;
 
+import java.util.ArrayList;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -15,8 +16,9 @@ public class GetFriendsList {
     private String friendsFilePath = "friendships.json";
     private UserManager userManager;
 
-    public GetFriendsList(UserManager userManager) {
-        this.userManager = userManager;
+    public GetFriendsList() {
+        this.userManager = new UserManager(new ArrayList<>());
+        this.userManager.getUsers().addAll(userManager.loadUsersList());
     }
 
     public JSONArray getFriends(int userId) {
@@ -50,4 +52,3 @@ public class GetFriendsList {
         return friendsArray;  // Return the array of friends in JSON format
     }
 }
-

@@ -32,7 +32,7 @@ private UserManager userManager;
         DefaultTableModel model = (DefaultTableModel) jTable1.getModel();
 
         // Fetch the friends as a JSON array containing usernames and statuses
-        GetFriendsList friends = new GetFriendsList(this.userManager);
+        GetFriendsList friends = new GetFriendsList();
         JSONArray friendsArray = friends.getFriends(id);  // Get the friends as a JSON array
 
         // Iterate over the JSON array to populate the table
