@@ -13,20 +13,20 @@ import java.util.*;
  *
  * @author USER
  */
-public class Posts {
+public class Post {
   
     private Content content;
     
    
 
     //constructor
-    public Posts(Content content) {
+    public Post(Content content) {
         setContent(content);
        
        // p=new ArrayList<>();
        // p.add(this);
     }
-public Posts()
+public Post()
 {
     
 }

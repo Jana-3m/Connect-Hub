@@ -4,7 +4,6 @@
  */
 package connect_hub;
 
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.type.TypeFactory;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -12,7 +11,6 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.ArrayList;
-import javax.swing.JOptionPane;
 
 /**
  *
@@ -72,7 +70,16 @@ public class UserManager {
         e.printStackTrace();
         System.out.println("Error saving users to file.");
     }
-}
+   }
+     
+ public User getUserById(int userId) {
+        
+     return users.get(userId-1);
+           
+      }    
+     
+     
+     
 }
     
     

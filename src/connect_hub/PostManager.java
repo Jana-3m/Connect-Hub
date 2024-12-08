@@ -23,34 +23,34 @@ import org.json.JSONObject;
  */
 public class PostManager {
 
-    private static ArrayList<Posts> allposts;
-    Posts post;
+    private static ArrayList<Post> allposts;
+    Post post;
 
 
-    public PostManager(ArrayList<Posts> allposts) {
-        this.allposts = allposts;
+    public PostManager() 
+    {
+        this.allposts = new ArrayList<>();
     }
 
-    public ArrayList<Posts> getPostOfUser(int userID) {
-        ArrayList<Posts> userP = new ArrayList<>(); // list of user posts
-        for (int i = 0; i < allposts.size(); i++) {
+    public ArrayList<Post> getPostOfUser(int userID) {
+        ArrayList<Post> userPosts = new ArrayList<>();    //list of user posts
+        for (int i = 0; i < allposts.size(); i++) 
+        {
             post = allposts.get(i); //get the post from the list
-            //System.out.println("el user id el ar3a :"+userID);
             String id=String.valueOf(userID);
-          // System.out.println("el author id ya jana "+post.getContent().getAuthorId());
-          // System.out.println("el user id :"+id);
+         
             if (post.getContent().getAuthorId().equals(id)) // checks if the userId matches with author id
             {
                 System.out.println("true");
-                userP.add(post);
+                userPosts.add(post);
             }
 
         }
-        return userP; // return list of posts for the given userId
+        return userPosts;     //return list of posts for the given userId
     }
 
     public void displayPosts(int userID) {
-        ArrayList<Posts> userP = getPostOfUser(userID);
+        ArrayList<Post> userP = getPostOfUser(userID);
         for (int i = 0; i < userP.size(); i++) {
             post = userP.get(i);
             System.out.println("Post ID: " + post.getContent().getContentId());
@@ -64,11 +64,11 @@ public class PostManager {
     }
 //database handling added
 
-public void saveToFile(ArrayList<Posts> allposts) {
+public void saveToFile(ArrayList<Post> allposts) {
     String fileName = "posts.json";
     JSONArray postArray = new JSONArray();
     
-    for (Posts post : allposts) {
+    for (Post post : allposts) {
         JSONObject j = new JSONObject();
       
         Content content = post.getContent();
@@ -91,9 +91,11 @@ public void saveToFile(ArrayList<Posts> allposts) {
     }
 }
 
-    public static ArrayList<Posts> readPosts() {
-
+    public static ArrayList<Post> readPosts()
+    {
+         allposts.clear();
         try {
+            
             String json = new String(Files.readAllBytes(Paths.get("posts.json")));
             JSONArray postArray = new JSONArray(json);
             DateTimeFormatter formatter = DateTimeFormatter.ISO_DATE;
@@ -105,12 +107,12 @@ public void saveToFile(ArrayList<Posts> allposts) {
                 String image = Json.getString("image");
                 LocalDate doe = LocalDate.parse(Json.getString("date"), formatter);
                 Content c = new Content(contentId, authourId, content, doe, image);
-                allposts.add(new Posts(c));
+                allposts.add(new Post(c));
 
             }
 
         } catch (IOException ex) {
-            Logger.getLogger(PostManager.class.getName()).log(Level.SEVERE, null, ex);
+            System.out.println("Error loading data from file: " + ex.getMessage());
         }
         return allposts;
     }

@@ -4,25 +4,27 @@
  */
 package frontend;
 
-import connect_hub.PostManager;
 import connect_hub.Content;
-import connect_hub.FriendRelationship;
 import connect_hub.GetFriends;
 import connect_hub.PostManager;
-import connect_hub.PostManager;
-import connect_hub.Posts;
-import connect_hub.Posts;
+import connect_hub.Post;
 import connect_hub.Stories;
 import connect_hub.User;
-import connect_hub.User;
+import connect_hub.UserManager;
 import connect_hub.storiesManager;
+import java.awt.Color;
+import java.awt.Image;
 import java.io.File;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import javax.swing.BoxLayout;
 import javax.swing.DefaultListModel;
 import javax.swing.ImageIcon;
 import javax.swing.JFileChooser;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JTextArea;
 import org.json.JSONArray;
 
 /**
@@ -33,16 +35,15 @@ public class NewsFeedFrame extends javax.swing.JFrame {
 //User u = new User();
 static PostManager postManager;
 int postCounter = 1;
-static ArrayList<Posts> allposts;
-static Posts post;
+static ArrayList<Post> allposts;
+static Post post;
 static int userId;
 static ArrayList<User> users;
 private File image;
 private String imagePath="";
 static storiesManager sManager;
 static Stories stories;
-GetFriends g=new GetFriends();
-JSONArray farray;
+UserManager uManager;
     /**
      * Creates new form UserPost
      */
@@ -52,12 +53,13 @@ JSONArray farray;
         this.userId=userId;
         this.users=users;
         this.post=post;
-        this.postManager=new PostManager(new ArrayList<Posts>());
+        this.postManager=new PostManager();
         this.allposts = postManager.readPosts();
         this.sManager=new storiesManager(new ArrayList<Stories>());
         loadAllposts();
         loadAllStories();
-        farray=g.loadFromFile();
+       
+        uManager=new UserManager(users);
         
     }
 
@@ -71,145 +73,195 @@ JSONArray farray;
     private void initComponents() {
 
         jScrollPane1 = new javax.swing.JScrollPane();
-        jTextArea1 = new javax.swing.JTextArea();
-        jButton1 = new javax.swing.JButton();
-        jButton2 = new javax.swing.JButton();
-        jButton3 = new javax.swing.JButton();
-        jButton4 = new javax.swing.JButton();
-        jScrollPane2 = new javax.swing.JScrollPane();
-        jList1 = new javax.swing.JList<>();
+        PostTextArea = new javax.swing.JTextArea();
+        Post = new javax.swing.JButton();
+        AddImage = new javax.swing.JButton();
+        ViewProfile = new javax.swing.JButton();
+        ViewFriends = new javax.swing.JButton();
         jScrollPane4 = new javax.swing.JScrollPane();
         jList2 = new javax.swing.JList<>();
-        jScrollPane3 = new javax.swing.JScrollPane();
-        jTextArea2 = new javax.swing.JTextArea();
+        Logout = new javax.swing.JButton();
+        scrollPane = new javax.swing.JScrollPane();
+        postsScroll = new javax.swing.JPanel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
-        jTextArea1.setColumns(20);
-        jTextArea1.setRows(5);
-        jTextArea1.setText("Say Something . . .");
-        jScrollPane1.setViewportView(jTextArea1);
+        PostTextArea.setColumns(20);
+        PostTextArea.setRows(5);
+        PostTextArea.setText("Say Something . . .");
+        jScrollPane1.setViewportView(PostTextArea);
 
-        jButton1.setText("Post");
-        jButton1.addActionListener(new java.awt.event.ActionListener() {
+        Post.setText("Post");
+        Post.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton1ActionPerformed(evt);
+                PostActionPerformed(evt);
             }
         });
 
-        jButton2.setText("Add Image");
-        jButton2.addActionListener(new java.awt.event.ActionListener() {
+        AddImage.setText("Add Image");
+        AddImage.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton2ActionPerformed(evt);
+                AddImageActionPerformed(evt);
             }
         });
 
-        jButton3.setText("View Profile");
-        jButton3.addActionListener(new java.awt.event.ActionListener() {
+        ViewProfile.setText("View Profile");
+        ViewProfile.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton3ActionPerformed(evt);
+                ViewProfileActionPerformed(evt);
             }
         });
 
-        jButton4.setText("View Friends");
-        jButton4.addActionListener(new java.awt.event.ActionListener() {
+        ViewFriends.setText("View Friends");
+        ViewFriends.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton4ActionPerformed(evt);
+                ViewFriendsActionPerformed(evt);
             }
         });
-
-        jScrollPane2.setViewportView(jList1);
 
         jScrollPane4.setViewportView(jList2);
 
-        jTextArea2.setColumns(20);
-        jTextArea2.setRows(5);
-        jScrollPane3.setViewportView(jTextArea2);
+        Logout.setText("Logout");
+        Logout.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                LogoutActionPerformed(evt);
+            }
+        });
+
+        scrollPane.setHorizontalScrollBarPolicy(javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        scrollPane.setVerticalScrollBarPolicy(javax.swing.ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS);
+
+        javax.swing.GroupLayout postsScrollLayout = new javax.swing.GroupLayout(postsScroll);
+        postsScroll.setLayout(postsScrollLayout);
+        postsScrollLayout.setHorizontalGroup(
+            postsScrollLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 630, Short.MAX_VALUE)
+        );
+        postsScrollLayout.setVerticalGroup(
+            postsScrollLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 248, Short.MAX_VALUE)
+        );
+
+        scrollPane.setViewportView(postsScroll);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addContainerGap()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addComponent(jScrollPane2)
-                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, layout.createSequentialGroup()
-                        .addComponent(jButton3)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(jButton4))
+            .addGroup(layout.createSequentialGroup()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createSequentialGroup()
-                        .addComponent(jButton2)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(jButton1))
-                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, layout.createSequentialGroup()
-                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 312, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(18, 18, 18)
-                        .addComponent(jScrollPane4, javax.swing.GroupLayout.PREFERRED_SIZE, 299, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                            .addGroup(layout.createSequentialGroup()
+                                .addContainerGap()
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, layout.createSequentialGroup()
+                                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                            .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 226, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                            .addGroup(layout.createSequentialGroup()
+                                                .addComponent(AddImage)
+                                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                                .addComponent(Post)))
+                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                        .addComponent(jScrollPane4, javax.swing.GroupLayout.PREFERRED_SIZE, 290, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                    .addComponent(scrollPane, javax.swing.GroupLayout.PREFERRED_SIZE, 545, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                            .addGroup(layout.createSequentialGroup()
+                                .addGap(14, 14, 14)
+                                .addComponent(ViewProfile)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(ViewFriends)))
+                        .addGap(0, 0, Short.MAX_VALUE))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(Logout)))
                 .addContainerGap())
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addGap(9, 9, 9)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jButton3)
-                    .addComponent(jButton4))
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(ViewFriends, javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(ViewProfile))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addComponent(jScrollPane4, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
-                    .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 120, Short.MAX_VALUE)
-                    .addComponent(jScrollPane3))
-                .addGap(12, 12, 12)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jButton2)
-                    .addComponent(jButton1))
+                    .addComponent(jScrollPane4, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                        .addComponent(jScrollPane1)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(Post)
+                            .addComponent(AddImage))))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jScrollPane2, javax.swing.GroupLayout.DEFAULT_SIZE, 194, Short.MAX_VALUE)
-                .addContainerGap())
+                .addComponent(scrollPane, javax.swing.GroupLayout.PREFERRED_SIZE, 241, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 21, Short.MAX_VALUE)
+                .addComponent(Logout))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+    private void PostActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_PostActionPerformed
         // TODO add your handling code here:
         //public Content(String contentId,String authorId,String content,LocalDate timeStamp,String image)
-//        allposts=postManager.readPosts(); 
-        String contentText = jTextArea1.getText();
+//        allposts=postManager.readPosts();
+
+        String contentText = PostTextArea.getText();
           String contentId =Integer.toString(postCounter);
           postCounter++;
           String authorId=String.valueOf(userId);
         Content c = new Content(contentId,authorId,contentText,LocalDate.now(),imagePath);
         System.out.println(""+imagePath);
-        Posts p=new Posts(c);
+        Post p=new Post(c);
         allposts.add(p);
         postManager.saveToFile(allposts);
         JOptionPane.showMessageDialog(this, "Post created successfully!", "Success", JOptionPane.INFORMATION_MESSAGE);
         loadAllposts();
-    }//GEN-LAST:event_jButton1ActionPerformed
-public void loadAllposts(){
-  DefaultListModel <String> list=new DefaultListModel<>();
-ArrayList<Posts> p=PostManager.readPosts();
-  for(Posts post:p){
+    }//GEN-LAST:event_PostActionPerformed
+
+    public void loadAllposts(){
+  //DefaultListModel <String> list=new DefaultListModel<>();
+   ArrayList<Post> p=PostManager.readPosts();
+   postsScroll.setLayout(new BoxLayout(postsScroll, BoxLayout.Y_AXIS));
+  for(Post post:p)
+  {
       String content = post.getContent().getContent();
-        String timestamp = post.getContent().getTimeStamp().toString();  // Get timestamp
-        // Combine both content and timestamp into one string
-        String displayText = content + " - " + timestamp;
-        list.addElement(displayText);
+      String timestamp = post.getContent().getTimeStamp().toString();  //get timestamp
+      String displayText = content + " - " + timestamp;        //combine both content and timestamp into one string
+        ///new 
+       String image=post.getContent().getImage();
+       JPanel postPanel= new JPanel();
+        postPanel.setLayout(new BoxLayout(postPanel, BoxLayout.Y_AXIS));
+       JTextArea postText = new JTextArea(displayText);
+        postText.setWrapStyleWord(true);
+        postText.setLineWrap(true);
+        postText.setEditable(false);
+        postText.setBackground(new Color(240, 240, 240));
+        System.out.println("Image Path: " + image);
+         if ( image!= null )
+         {
+            ImageIcon i = new ImageIcon( post.getContent().getImage());
+            Image img=i.getImage();
+           Image resizedImg = img.getScaledInstance(200, 200, 200);
+            i = new ImageIcon(resizedImg);
+            JLabel imageLabel = new JLabel(i);
+            //imageLabel.setIcon(i);
+            postPanel.add(imageLabel); //adding image to the post
+           
+        }
+        postPanel.add(postText);     //add text to post
+        postsScroll.add(postPanel);   //add the post panel to the posts container
+        postsScroll.revalidate();     //refreshing the panel
+        postsScroll.repaint();
         
       
-      ImageIcon i =new ImageIcon(post.getContent().getImage());
-      //jLabel5.setIcon(i);
-      jList1.setModel(list);
-      
+     }
+   scrollPane.revalidate();
+    scrollPane.repaint();
+       
   }
-    
-    
-}
-public void loadAllStories(){
+public void loadAllStories()
+{
  DefaultListModel <String> list=new DefaultListModel<>();
   ArrayList<Stories> s=sManager.readStories();
   for(Stories stories :s){
@@ -222,11 +274,11 @@ public void loadAllStories(){
       
       ImageIcon i =new ImageIcon(stories.getContent().getImage());
       //jLabel5.setIcon(i);
-      jList2.setModel(list); 
+     jList2.setModel(list); 
     
 }}
     
-    private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
+    private void AddImageActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_AddImageActionPerformed
         // TODO add your handling code here:
         JFileChooser fileChooser = new JFileChooser();
         int result = fileChooser.showOpenDialog(this);
@@ -234,19 +286,30 @@ public void loadAllStories(){
             image = fileChooser.getSelectedFile();
             imagePath = image.getAbsolutePath();
         }
-    }//GEN-LAST:event_jButton2ActionPerformed
+    }//GEN-LAST:event_AddImageActionPerformed
 
-    private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
+    private void ViewProfileActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ViewProfileActionPerformed
         // TODO add your handling code here:
         
         profileframe p = new profileframe(post,users,userId);
         p.setVisible(true);
-    }//GEN-LAST:event_jButton3ActionPerformed
+    }//GEN-LAST:event_ViewProfileActionPerformed
 
-    private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
+    private void ViewFriendsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ViewFriendsActionPerformed
         // TODO add your handling code here:
           
-    }//GEN-LAST:event_jButton4ActionPerformed
+    }//GEN-LAST:event_ViewFriendsActionPerformed
+
+    private void LogoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_LogoutActionPerformed
+        // TODO add your handling code here:
+        int logout=JOptionPane.showConfirmDialog(this,"Are you sure you want to logout?","Log Out",JOptionPane.YES_NO_OPTION,JOptionPane.QUESTION_MESSAGE);
+        if(logout==JOptionPane.YES_OPTION)
+        {
+        users.get(userId-1).setStatus("offline");
+        uManager.saveUsersToFile(users);
+        System.exit(0);
+        }      
+    }//GEN-LAST:event_LogoutActionPerformed
 
     /**
      * @param args the command line arguments
@@ -285,17 +348,16 @@ public void loadAllStories(){
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton jButton1;
-    private javax.swing.JButton jButton2;
-    private javax.swing.JButton jButton3;
-    private javax.swing.JButton jButton4;
-    private javax.swing.JList<String> jList1;
+    private javax.swing.JButton AddImage;
+    private javax.swing.JButton Logout;
+    private javax.swing.JButton Post;
+    private javax.swing.JTextArea PostTextArea;
+    private javax.swing.JButton ViewFriends;
+    private javax.swing.JButton ViewProfile;
     private javax.swing.JList<String> jList2;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JScrollPane jScrollPane2;
-    private javax.swing.JScrollPane jScrollPane3;
     private javax.swing.JScrollPane jScrollPane4;
-    private javax.swing.JTextArea jTextArea1;
-    private javax.swing.JTextArea jTextArea2;
+    private javax.swing.JPanel postsScroll;
+    private javax.swing.JScrollPane scrollPane;
     // End of variables declaration//GEN-END:variables
 }
