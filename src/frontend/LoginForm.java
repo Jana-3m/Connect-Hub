@@ -7,7 +7,7 @@ package frontend;
 import connect_hub.UserManager;
 import connect_hub.User;
 import connect_hub.PasswordHashing;
-import connect_hub.Posts;
+import connect_hub.Post;
 import java.util.ArrayList;
 import javax.swing.JOptionPane;
 
@@ -22,11 +22,13 @@ public class LoginForm extends javax.swing.JFrame {
      */
     PasswordHashing v;
      ArrayList<User> users;
+     UserManager uManager;
     public LoginForm(ArrayList<User> users) {
         initComponents();
         setVisible(true);
         v=new PasswordHashing();
         this.users=users;
+        uManager=new UserManager(users);
       
     }
 
@@ -161,12 +163,14 @@ public class LoginForm extends javax.swing.JFrame {
     if(isMatching)
     {
         found=true;
-        JOptionPane.showMessageDialog(this, "Login successful");
+       JOptionPane.showMessageDialog(this, "Login successful");
+       //users.get(i).setStatus("online");
+       uManager.getUserById(i+1).setStatus("online");
+       //users.get(i).setStatus("online");
+       uManager.saveUsersToFile(users);
        NewsFeedFrame n =new NewsFeedFrame(users.get(i).getUserId(),users);
        n.setVisible(true);
-       //Posts post=new Posts();
-      // System.out.println("el id : "+users.get(i).getUserId());
-       //new profileframe(post,users,users.get(i).getUserId());
+      dispose();
         break;
         
     }

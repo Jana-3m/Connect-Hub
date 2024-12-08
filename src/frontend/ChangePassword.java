@@ -2,8 +2,11 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
-package connect_hub;
+package frontend;
 
+import connect_hub.PasswordHashing;
+import connect_hub.User;
+import connect_hub.UserManager;
 import java.security.SecureRandom;
 import java.util.ArrayList;
 import javax.swing.JOptionPane;
