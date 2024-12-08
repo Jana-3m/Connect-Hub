@@ -13,7 +13,7 @@ import org.json.JSONObject;
  */
 public class GetFriendSuggestions {
     private int currentUserId;
-    private String usersFilePath = "users.json";
+    private String usersFilePath = "Users.json";
     private String friendsFilePath = "friendships.json";
     private String blockedFilePath = "blocked.json";
     private String friendRequestsPath = "friendRequests.json";
