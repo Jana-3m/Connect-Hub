@@ -10,6 +10,7 @@ import connect_hub.Unblock;
 import connect_hub.User;
 import connect_hub.UserManager;
 import java.util.ArrayList;
+import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -26,7 +27,7 @@ private UserManager userManager;
         this.userManager = userManager; // Initialize UserManager
         this.id = userId; // Set the user ID
         initComponents(); // Initialize UI components
-
+        setTitle("Blocked Users");
         DefaultTableModel model = (DefaultTableModel) jTable1.getModel();
 
         // Fetch the blocked users as a JSON array containing usernames and status
@@ -156,13 +157,13 @@ private UserManager userManager;
                 // Optionally remove the unblocked user row from the table
                 DefaultTableModel model = (DefaultTableModel) jTable1.getModel();
                 model.removeRow(selectedRow);
-
+                JOptionPane.showMessageDialog(null, "User " + username + " unblocked.");
                 System.out.println("User " + username + " unblocked.");
             } else {
                 System.out.println("User not found.");
             }
         } else {
-            System.out.println("No row selected. Please select a blocked user to unblock.");
+            JOptionPane.showMessageDialog(null, "Select a user to Unblock", "", JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_jButton1ActionPerformed
 

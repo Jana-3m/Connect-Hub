@@ -22,6 +22,7 @@ UserManager userManager;
         this.userManager.getUsers().addAll(userManager.loadUsersList());
         id=userID;
         setVisible(true);
+        setTitle("Friends Management");
         initComponents();
     }
 

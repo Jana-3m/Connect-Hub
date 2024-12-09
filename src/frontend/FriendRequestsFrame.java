@@ -12,6 +12,7 @@ import connect_hub.GetUsersList;
 import connect_hub.User;
 import connect_hub.UserManager;
 import java.util.ArrayList;
+import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -175,12 +176,12 @@ private UserManager userManager;
                 DefaultTableModel model = (DefaultTableModel) jTable1.getModel();
                 model.removeRow(selectedRow);
 
-                System.out.println("Friend request from " + username + " accepted.");
+                JOptionPane.showMessageDialog(null,"Friend request from " + username + " accepted.");
             } else {
                 System.out.println("Error: User not found.");
             }
         } else {
-            System.out.println("No row selected. Please select a friend request to accept.");
+            JOptionPane.showMessageDialog(null, "Select a user to accept their request", "", JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_jButton1ActionPerformed
 
@@ -211,12 +212,12 @@ private UserManager userManager;
                 DefaultTableModel model = (DefaultTableModel) jTable1.getModel();
                 model.removeRow(selectedRow);
 
-                System.out.println("Friend request from " + username + " declined.");
+                JOptionPane.showMessageDialog(null,"Friend request from " + username + " declined.");
             } else {
                 System.out.println("Error: User not found.");
             }
         } else {
-            System.out.println("No row selected. Please select a friend request to decline.");
+           JOptionPane.showMessageDialog(null, "Select a user to Decline their request", "", JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_jButton2ActionPerformed
 
@@ -242,12 +243,12 @@ private UserManager userManager;
                 block.block();  // Call the block method
                 DefaultTableModel model = (DefaultTableModel) jTable1.getModel();
                 model.removeRow(selectedRow);  // Remove the blocked request from the table
-                System.out.println("Friend request from " + username + " blocked.");
+                JOptionPane.showMessageDialog(null, username + " got blocked.");
             } else {
                 System.out.println("Error: User not found.");
             }
         } else {
-            System.out.println("No row selected. Please select a friend request to block.");
+            JOptionPane.showMessageDialog(null, "Select a user to Block", "", JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_jButton3ActionPerformed
 

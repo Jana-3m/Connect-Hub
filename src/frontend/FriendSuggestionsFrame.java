@@ -11,6 +11,7 @@ import connect_hub.SendRequest;
 import connect_hub.User;
 import connect_hub.UserManager;
 import java.util.ArrayList;
+import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -77,14 +78,14 @@ public class FriendSuggestionsFrame extends javax.swing.JFrame {
         });
         jScrollPane1.setViewportView(jTable1);
 
-        jButton1.setText("Add Friend");
+        jButton1.setText("Block");
         jButton1.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jButton1ActionPerformed(evt);
             }
         });
 
-        jButton2.setText("Block");
+        jButton2.setText("Add Friend");
         jButton2.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jButton2ActionPerformed(evt);
@@ -155,12 +156,12 @@ public class FriendSuggestionsFrame extends javax.swing.JFrame {
                 blockRequest.block();  // Call the block method
                 DefaultTableModel model = (DefaultTableModel) jTable1.getModel();
                 model.removeRow(selectedRow);  // Remove the blocked user from the table
-                System.out.println("Friend request from " + username + " blocked.");
+                JOptionPane.showMessageDialog(null,"User " + username + " got blocked.");
             } else {
                 System.out.println("User not found.");
             }
         } else {
-            System.out.println("No row selected. Please select a friend request to block.");
+            JOptionPane.showMessageDialog(null, "Select a user to Block", "", JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_jButton1ActionPerformed
 
@@ -189,12 +190,12 @@ public class FriendSuggestionsFrame extends javax.swing.JFrame {
 
                 DefaultTableModel model = (DefaultTableModel) jTable1.getModel();
                 model.removeRow(selectedRow);  // Optionally remove the added friend from the table
-                System.out.println("Friend request to " + username + " sent.");
+                JOptionPane.showMessageDialog(null,"Friend request to " + username + " sent.");
             } else {
                 System.out.println("User not found.");
             }
         } else {
-            System.out.println("No row selected. Please select a friend request to send.");
+            JOptionPane.showMessageDialog(null, "Select a user to send a request to", "", JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_jButton2ActionPerformed
 

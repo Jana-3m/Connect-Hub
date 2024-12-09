@@ -6,6 +6,7 @@ package frontend;
 
 import connect_hub.Content;
 import connect_hub.GetFriends;
+import connect_hub.GetFriendsList;
 import connect_hub.PostManager;
 import connect_hub.Post;
 import connect_hub.Stories;
@@ -44,6 +45,9 @@ private String imagePath="";
 static storiesManager sManager;
 static Stories stories;
 UserManager uManager;
+JSONArray farray;
+GetFriendsList g;
+UserManager userManager;
     /**
      * Creates new form UserPost
      */
@@ -54,8 +58,13 @@ UserManager uManager;
         this.users=users;
         this.post=post;
         this.postManager=new PostManager();
+        g=new GetFriendsList();
+        farray=g.getFriends(userId);
+        this.allposts = postManager.readPosts();
         this.allposts = postManager.readPosts();
         this.sManager=new storiesManager(new ArrayList<Stories>());
+        this.userManager = new UserManager(new ArrayList<>());
+        this.userManager.getUsers().addAll(userManager.loadUsersList());
         loadAllposts();
         loadAllStories();
        
@@ -83,6 +92,7 @@ UserManager uManager;
         Logout = new javax.swing.JButton();
         scrollPane = new javax.swing.JScrollPane();
         postsScroll = new javax.swing.JPanel();
+        jButton1 = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -144,6 +154,13 @@ UserManager uManager;
 
         scrollPane.setViewportView(postsScroll);
 
+        jButton1.setText("Manage Friends");
+        jButton1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton1ActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -169,6 +186,8 @@ UserManager uManager;
                                 .addGap(14, 14, 14)
                                 .addComponent(ViewProfile)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(jButton1)
+                                .addGap(18, 18, 18)
                                 .addComponent(ViewFriends)))
                         .addGap(0, 0, Short.MAX_VALUE))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
@@ -181,7 +200,9 @@ UserManager uManager;
             .addGroup(layout.createSequentialGroup()
                 .addGap(9, 9, 9)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(ViewFriends, javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(ViewFriends)
+                        .addComponent(jButton1))
                     .addComponent(ViewProfile))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
@@ -297,6 +318,9 @@ public void loadAllStories()
 
     private void ViewFriendsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ViewFriendsActionPerformed
         // TODO add your handling code here:
+        
+        FriendFrame ff=new FriendFrame(this.userManager,userId);
+        ff.setVisible(true);
           
     }//GEN-LAST:event_ViewFriendsActionPerformed
 
@@ -310,6 +334,12 @@ public void loadAllStories()
         System.exit(0);
         }      
     }//GEN-LAST:event_LogoutActionPerformed
+
+    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+        // TODO add your handling code here:
+        FriendManagementFrame m=new FriendManagementFrame(userId);
+        m.setVisible(true);
+    }//GEN-LAST:event_jButton1ActionPerformed
 
     /**
      * @param args the command line arguments
@@ -354,6 +384,7 @@ public void loadAllStories()
     private javax.swing.JTextArea PostTextArea;
     private javax.swing.JButton ViewFriends;
     private javax.swing.JButton ViewProfile;
+    private javax.swing.JButton jButton1;
     private javax.swing.JList<String> jList2;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane4;

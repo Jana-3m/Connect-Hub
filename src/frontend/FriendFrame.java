@@ -11,6 +11,7 @@ import connect_hub.RemoveFromFriends;
 import connect_hub.User;
 import connect_hub.UserManager;
 import java.util.ArrayList;
+import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -30,7 +31,7 @@ private UserManager userManager;
 
         initComponents(); // Initialize UI components
         DefaultTableModel model = (DefaultTableModel) jTable1.getModel();
-
+        setTitle("Friends List"); 
         // Fetch the friends as a JSON array containing usernames and statuses
         GetFriendsList friends = new GetFriendsList();
         JSONArray friendsArray = friends.getFriends(id);  // Get the friends as a JSON array
@@ -141,49 +142,77 @@ private UserManager userManager;
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
         // TODO add your handling code here:
         int selectedRow = jTable1.getSelectedRow();
+    if (selectedRow != -1) {
+        // Get the username from the selected row
+        String username = jTable1.getValueAt(selectedRow, 0).toString();
 
-        if (selectedRow != -1) {
-            // Get the username and status from the selected row
-            String selectedValue = (String) jTable1.getValueAt(selectedRow, 0);
-            String[] parts = selectedValue.split(" ");  // Split by space
-            int friendUserId = Integer.parseInt(parts[0]);  // parts[0] is userId
+        // Search for userId in the JSON array using the username
+        GetFriendsList friends = new GetFriendsList();
+        JSONArray friendsArray = friends.getFriends(id);
+        int friendUserId = -1;
 
+        for (int i = 0; i < friendsArray.length(); i++) {
+            JSONObject friend = friendsArray.getJSONObject(i);
+            if (friend.getString("username").equals(username)) {
+                friendUserId = friend.getInt("userId");
+                break;
+            }
+        }
+
+        if (friendUserId != -1) {
             // Call RemoveFromFriends to remove the friend
-            RemoveFromFriends request = new RemoveFromFriends(userManager);  // Pass UserManager
-            request.remove(id, friendUserId);  // Call the remove method with userId
+            RemoveFromFriends request = new RemoveFromFriends(userManager);
+            request.remove(id, friendUserId);
 
             // Remove the row from the table
             DefaultTableModel model = (DefaultTableModel) jTable1.getModel();
             model.removeRow(selectedRow);
 
-            System.out.println("Friend with ID " + friendUserId + " removed.");
+            JOptionPane.showMessageDialog(this, "Friend removed successfully.");
         } else {
-            System.out.println("No row selected. Please select a friend to remove.");
+            JOptionPane.showMessageDialog(this, "User ID not found in the friends list.", "Error", JOptionPane.ERROR_MESSAGE);
         }
+    } else {
+        JOptionPane.showMessageDialog(this, "Please select a friend to remove.", "Error", JOptionPane.ERROR_MESSAGE);
+    }
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
         // TODO add your handling code here:
         int selectedRow = jTable1.getSelectedRow();
+    if (selectedRow != -1) {
+        // Get the username from the selected row
+        String username = jTable1.getValueAt(selectedRow, 0).toString();
 
-        if (selectedRow != -1) {
-            // Get the username and status from the selected row
-            String selectedValue = (String) jTable1.getValueAt(selectedRow, 0);
-            String[] parts = selectedValue.split(" ");  // Split by space
-            int friendUserId = Integer.parseInt(parts[0]);  // parts[0] is userId
+        // Search for userId in the JSON array using the username
+        GetFriendsList friends = new GetFriendsList();
+        JSONArray friendsArray = friends.getFriends(id);
+        int friendUserId = -1;
 
+        for (int i = 0; i < friendsArray.length(); i++) {
+            JSONObject friend = friendsArray.getJSONObject(i);
+            if (friend.getString("username").equals(username)) {
+                friendUserId = friend.getInt("userId");
+                break;
+            }
+        }
+
+        if (friendUserId != -1) {
             // Call BlockUser to block the user
-            BlockUser request = new BlockUser(userManager, id, friendUserId);  // Pass UserManager
-            request.block();  // Call the block method with userId
+            BlockUser blockRequest = new BlockUser(userManager, id, friendUserId);
+            blockRequest.block();
 
             // Remove the row from the table
             DefaultTableModel model = (DefaultTableModel) jTable1.getModel();
             model.removeRow(selectedRow);
 
-            System.out.println("Friend with ID " + friendUserId + " Blocked.");
+            JOptionPane.showMessageDialog(this, "Friend blocked successfully.");
         } else {
-            System.out.println("No row selected. Please select a friend to Block.");
+            JOptionPane.showMessageDialog(this, "User ID not found in the friends list.", "Error", JOptionPane.ERROR_MESSAGE);
         }
+    } else {
+        JOptionPane.showMessageDialog(this, "Please select a friend to block.", "Error", JOptionPane.ERROR_MESSAGE);
+    }
     }//GEN-LAST:event_jButton2ActionPerformed
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
