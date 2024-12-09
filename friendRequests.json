@@ -1,1 +1,14 @@
-[]
+[
+    {
+        "user2Id": 2,
+        "user1Id": 3,
+        "timestamp": "2024-12-09",
+        "status": "Pending"
+    },
+    {
+        "user2Id": 2,
+        "user1Id": 4,
+        "timestamp": "2024-12-09",
+        "status": "Pending"
+    }
+]
