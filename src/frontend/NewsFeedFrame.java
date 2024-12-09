@@ -63,8 +63,7 @@ UserManager userManager;
         this.allposts = postManager.readPosts();
         this.allposts = postManager.readPosts();
         this.sManager=new storiesManager(new ArrayList<Stories>());
-        this.userManager = new UserManager(new ArrayList<>());
-        this.userManager.getUsers().addAll(userManager.loadUsersList());
+        this.userManager = new UserManager(users);
         loadAllposts();
         loadAllStories();
        
