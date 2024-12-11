@@ -7,6 +7,9 @@ package frontend;
 import connect_hub.Content;
 import connect_hub.GetFriends;
 import connect_hub.GetFriendsList;
+import connect_hub.Groups;
+import connect_hub.GroupsManager;
+import connect_hub.MemberManager;
 import connect_hub.PostManager;
 import connect_hub.Post;
 import connect_hub.Stories;
@@ -26,6 +29,7 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTextArea;
+import javax.swing.JTextField;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -425,6 +429,56 @@ public void loadAllStories()
 
     private void CreateGroupActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_CreateGroupActionPerformed
         // TODO add your handling code here:
+       /*JPanel dialogPanel = new JPanel();
+    dialogPanel.setLayout(new BoxLayout(dialogPanel, BoxLayout.Y_AXIS)); // Vertical layout
+
+    // Create input fields and labels
+    JLabel groupNameLabel = new JLabel("Group Name:");
+    JTextField groupNameField = new JTextField();
+    JLabel descriptionLabel = new JLabel("Description:");
+    JTextField descriptionField = new JTextField();
+    JLabel groupPictureLabel = new JLabel("Group Picture (optional):");
+    JTextField groupPictureField = new JTextField();
+
+    // Add components to the dialog panel
+    dialogPanel.add(groupNameLabel);
+    dialogPanel.add(groupNameField);
+    dialogPanel.add(descriptionLabel);
+    dialogPanel.add(descriptionField);
+    dialogPanel.add(groupPictureLabel);
+    dialogPanel.add(groupPictureField);
+    int option = JOptionPane.showConfirmDialog(
+        this,
+        dialogPanel,
+        "Create New Group",
+        JOptionPane.OK_CANCEL_OPTION,
+        JOptionPane.PLAIN_MESSAGE
+    );
+
+    if (option == JOptionPane.OK_OPTION) {
+        String groupName = groupNameField.getText().trim();
+        String description = descriptionField.getText().trim();
+        String groupPicture = groupPictureField.getText().trim();
+
+        // Validate inputs
+        if (groupName.isEmpty() || description.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Group Name and Description are required.", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+         // Automatically set the logged-in user as the primary admin
+        GroupsManager groupManager = new GroupsManager(userManager);
+        groupManager.loadGroupsFromFile(); // Load existing groups
+         MemberManager memberManager = new MemberManager(groupManager); // Pass the groupManager to MemberManager
+        groupManager.createGroup(groupName, description, groupPicture, userId,memberManager);
+         // Retrieve the created group
+        Groups createdGroup = groupManager.getGroupByName(groupName);
+         // Retrieve the created group and handle success or failure
+        if (createdGroup != null) {
+            JOptionPane.showMessageDialog(this, "Group '" + groupName + "' created successfully.", "Success", JOptionPane.INFORMATION_MESSAGE);
+        } else {
+            JOptionPane.showMessageDialog(this, "Failed to create the group.", "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }  */ //Example to see how to load the groups etc
 new GroupCreationFrame();        
     }//GEN-LAST:event_CreateGroupActionPerformed
 
