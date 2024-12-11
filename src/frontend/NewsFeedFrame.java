@@ -27,6 +27,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTextArea;
 import org.json.JSONArray;
+import org.json.JSONObject;
 
 /**
  *
@@ -35,7 +36,7 @@ import org.json.JSONArray;
 public class NewsFeedFrame extends javax.swing.JFrame {
 //User u = new User();
 static PostManager postManager;
-int postCounter = 1;
+static int postCounter= 1;
 static ArrayList<Post> allposts;
 static Post post;
 static int userId;
@@ -45,7 +46,7 @@ private String imagePath="";
 static storiesManager sManager;
 static Stories stories;
 UserManager uManager;
-JSONArray farray;
+JSONArray friendsArray;
 GetFriendsList g;
 UserManager userManager;
     /**
@@ -59,16 +60,16 @@ UserManager userManager;
         this.post=post;
         this.postManager=new PostManager();
         g=new GetFriendsList();
-        farray=g.getFriends(userId);
+        friendsArray=g.getFriends(userId);
         this.allposts = postManager.readPosts();
         this.allposts = postManager.readPosts();
         this.sManager=new storiesManager(new ArrayList<Stories>());
         this.userManager = new UserManager(users);
-        loadAllposts();
-        loadAllStories();
-       
+        //loadAllposts();
+        postCounter= allposts.size();
+        //loadAllStories();
+       loadFriendsPosts();
         uManager=new UserManager(users);
-        
     }
 
     /**
@@ -241,22 +242,75 @@ UserManager userManager;
         // TODO add your handling code here:
         //public Content(String contentId,String authorId,String content,LocalDate timeStamp,String image)
 //        allposts=postManager.readPosts();
-
+       
         String contentText = PostTextArea.getText();
-          String contentId =Integer.toString(postCounter);
+          String contentId = Integer.toString(postCounter);
           postCounter++;
-          String authorId=String.valueOf(userId);
+          String authorId = String.valueOf(userId);
         Content c = new Content(contentId,authorId,contentText,LocalDate.now(),imagePath);
         System.out.println(""+imagePath);
         Post p=new Post(c);
         allposts.add(p);
         postManager.saveToFile(allposts);
         JOptionPane.showMessageDialog(this, "Post created successfully!", "Success", JOptionPane.INFORMATION_MESSAGE);
-        loadAllposts();
+        
+        //loadFriendsPosts();
     }//GEN-LAST:event_PostActionPerformed
 
-    public void loadAllposts(){
+    public void loadFriendsPosts()
+    {
+        ArrayList<Post> p=new ArrayList<>();
+        friendsArray=g.getFriends(userId);
+        // Iterate through the array and access the 'username' attribute
+        for (int i = 0; i < friendsArray.length(); i++) {
+            JSONObject jsonObject = friendsArray.getJSONObject(i); // Access each object
+            int id = jsonObject.getInt("userId"); // Extract the username
+            System.out.println("Username at index " + i + ": " + id);
+            p = postManager.getPostOfUser(id);
+        }
+       
+        
+        postsScroll.setLayout(new BoxLayout(postsScroll, BoxLayout.Y_AXIS));
+  for(Post post:p)
+  {
+      String content = post.getContent().getContent();
+      String timestamp = post.getContent().getTimeStamp().toString();  //get timestamp
+      String displayText = content + " - " + timestamp;        //combine both content and timestamp into one string
+        ///new 
+       String image=post.getContent().getImage();
+       JPanel postPanel= new JPanel();
+        postPanel.setLayout(new BoxLayout(postPanel, BoxLayout.Y_AXIS));
+       JTextArea postText = new JTextArea(displayText);
+        postText.setWrapStyleWord(true);
+        postText.setLineWrap(true);
+        postText.setEditable(false);
+        postText.setBackground(new Color(240, 240, 240));
+        System.out.println("Image Path: " + image);
+         if ( image!= null )
+         {
+            ImageIcon i = new ImageIcon( post.getContent().getImage());
+            Image img=i.getImage();
+           Image resizedImg = img.getScaledInstance(200, 200, 200);
+            i = new ImageIcon(resizedImg);
+            JLabel imageLabel = new JLabel(i);
+            //imageLabel.setIcon(i);
+            postPanel.add(imageLabel); //adding image to the post
+           
+        }
+        postPanel.add(postText);     //add text to post
+        postsScroll.add(postPanel);   //add the post panel to the posts container
+        postsScroll.revalidate();     //refreshing the panel
+        postsScroll.repaint();
+        
+      
+     }
+   scrollPane.revalidate();
+    scrollPane.repaint();
+        
+    }
+    /*public void loadAllposts(){
   //DefaultListModel <String> list=new DefaultListModel<>();
+  
    ArrayList<Post> p=PostManager.readPosts();
    postsScroll.setLayout(new BoxLayout(postsScroll, BoxLayout.Y_AXIS));
   for(Post post:p)
@@ -295,7 +349,7 @@ UserManager userManager;
    scrollPane.revalidate();
     scrollPane.repaint();
        
-  }
+  }*/
 public void loadAllStories()
 {
  DefaultListModel <String> list=new DefaultListModel<>();
