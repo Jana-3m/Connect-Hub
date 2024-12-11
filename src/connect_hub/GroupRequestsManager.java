@@ -1,0 +1,153 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package connect_hub;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+/**
+ *
+ * @author Kimo Store
+ */
+public class GroupRequestsManager {
+    private GroupsManager groupManager;
+    private GetMemberRole memberStatusChecker;
+    private UserManager userManager;
+
+    public GroupRequestsManager(GroupsManager groupManager, GetMemberRole memberStatusChecker, UserManager userManager) {
+        this.groupManager = groupManager;
+        this.memberStatusChecker = memberStatusChecker;
+        this.userManager = userManager;
+    }
+
+    public void sendJoinRequest(int userId, String groupName) {
+        JSONArray requests = JsonFileManager.readJsonFile("groupJoinRequests.json");
+
+        for (int i = 0; i < requests.length(); i++) {
+            JSONObject request = requests.getJSONObject(i);
+            if (request.getInt("userId") == userId && request.getString("groupName").equalsIgnoreCase(groupName)) {
+                System.out.println("Error: Request already exists for this group.");
+                return;
+            }
+        }
+
+        JSONObject newRequest = new JSONObject();
+        newRequest.put("userId", userId);
+        newRequest.put("groupName", groupName);
+        newRequest.put("status", "Pending");
+
+        requests.put(newRequest);
+        JsonFileManager.writeJsonFile("groupJoinRequests.json", requests);
+        System.out.println("Join request sent for group: " + groupName);
+    }
+
+    public void cancelJoinRequest(int userId, String groupName) {
+        JSONArray requests = JsonFileManager.readJsonFile("groupJoinRequests.json");
+        boolean found = false;
+
+        for (int i = 0; i < requests.length(); i++) {
+            JSONObject request = requests.getJSONObject(i);
+            if (request.getInt("userId") == userId && request.getString("groupName").equalsIgnoreCase(groupName)) {
+                requests.remove(i);
+                found = true;
+                break;
+            }
+        }
+
+        if (found) {
+            JsonFileManager.writeJsonFile("groupJoinRequests.json", requests);
+            System.out.println("Join request for group " + groupName + " canceled.");
+        } else {
+            System.out.println("Error: No such join request found.");
+        }
+    }
+
+    public void approveJoinRequest(int adminId, int userId, String groupName) {
+        if (!hasAdminPrivileges(adminId, groupName)) {
+            System.out.println("Error: Only admins can approve join requests.");
+            return;
+        }
+
+        JSONArray requests = JsonFileManager.readJsonFile("groupJoinRequests.json");
+        boolean found = false;
+
+        for (int i = 0; i < requests.length(); i++) {
+            JSONObject request = requests.getJSONObject(i);
+            if (request.getInt("userId") == userId && request.getString("groupName").equalsIgnoreCase(groupName)) {
+                requests.remove(i);
+                found = true;
+
+                Groups group = groupManager.getGroupByName(groupName);
+                if (group != null) {
+                    User user = userManager.getUserById(userId);
+                    if (user != null) {
+                        Member newMember = new Member(user, "Member");
+                        group.getMembers().add(newMember);
+                        System.out.println("Join request approved and user added to the group.");
+                    } else {
+                        System.out.println("Error: User not found.");
+                    }
+                } else {
+                    System.out.println("Error: Group not found.");
+                }
+                break;
+            }
+        }
+
+        if (found) {
+            JsonFileManager.writeJsonFile("groupJoinRequests.json", requests);
+        } else {
+            System.out.println("Error: No such join request found.");
+        }
+    }
+
+    public void denyJoinRequest(int adminId, int userId, String groupName) {
+        if (!hasAdminPrivileges(adminId, groupName)) {
+            System.out.println("Error: Only admins can deny join requests.");
+            return;
+        }
+
+        JSONArray requests = JsonFileManager.readJsonFile("groupJoinRequests.json");
+        boolean found = false;
+
+        for (int i = 0; i < requests.length(); i++) {
+            JSONObject request = requests.getJSONObject(i);
+            if (request.getInt("userId") == userId && request.getString("groupName").equalsIgnoreCase(groupName)) {
+                requests.remove(i);
+                found = true;
+                break;
+            }
+        }
+
+        if (found) {
+            JsonFileManager.writeJsonFile("groupJoinRequests.json", requests);
+            System.out.println("Join request for group " + groupName + " denied.");
+        } else {
+            System.out.println("Error: No such join request found.");
+        }
+    }
+
+    public JSONArray getJoinRequests(String groupName) {
+    JSONArray allRequests = JsonFileManager.readJsonFile("groupJoinRequests.json");
+    JSONArray groupRequests = new JSONArray();
+
+    for (int i = 0; i < allRequests.length(); i++) {
+        JSONObject request = allRequests.getJSONObject(i);
+        if (request.getString("groupName").equalsIgnoreCase(groupName)) {
+            groupRequests.put(request);
+        }
+    }
+    return groupRequests;
+}
+
+    private boolean hasAdminPrivileges(int userId, String groupName) {
+        Groups group = groupManager.getGroupByName(groupName);
+        if (group != null) {
+            String status = memberStatusChecker.getStatus(group, userId);
+            return "Admin".equals(status) || "Primary Admin".equals(status);
+        }
+        return false;
+    }
+}
