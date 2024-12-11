@@ -34,49 +34,40 @@ private UserManager userManager;
     static Post post;
     static int userId;
     static ArrayList<User> users;
-    String username;
+    private String username;
 
-    
-        public UserSearchResultsFrame(UserManager userManager, int userId, String username) {
+    public UserSearchResultsFrame(UserManager userManager, int userId, String username) {
         this.userManager = userManager; // Initialize UserManager
-        this.users=users;
-        this.post=post;
-        this.postManager=new PostManager();
+        this.users = users;
+        this.post = post;
+        this.postManager = new PostManager();
         this.id = userId;
+        this.username = username;
+
         initComponents(); // Initialize UI components
         DefaultTableModel model = (DefaultTableModel) jTable1.getModel();
-        
+
         UserSearch search = new UserSearch(this.userManager);
         JSONArray results = search.searchUsersByUsername(username, id);
-        Object[] rowData = new Object[4]; // 2 columns: username and status
-        // Iterate through the search results and add to the table
+
+        // Add all user data to the table, including a hidden userId column
+        Object[] rowData = new Object[5]; // Add a hidden column for userId
         for (int i = 0; i < results.length(); i++) {
             JSONObject user = results.getJSONObject(i);
-            rowData[0] = user.getString("username");  // Set the username in the first column
-            rowData[1] = user.getString("dateOfBirth");
-            rowData[2] = user.getString("status");
-            rowData[3] = user.getString("friendStatus");
-
-            // Add the user info to the table
-           model.addRow(rowData); // Add row to the table
+            
+            rowData[0] = user.getString("username"); // Username
+            rowData[1] = user.getString("dateOfBirth"); // Date of Birth
+            rowData[2] = user.getString("status");   // Status
+            rowData[3] = user.getString("friendStatus"); // Friend Status
+            rowData[4] = user.getInt("userId");       // Hidden column for userId
+            System.out.println(rowData[0]+""+rowData[1]+""+rowData[2]+""+rowData[3]+""+rowData[4]);
+            model.addRow(rowData); // Add the row to the table
         }
+        jTable1.getColumnModel().getColumn(4).setMinWidth(0);
+        jTable1.getColumnModel().getColumn(4).setMaxWidth(0);
+        jTable1.getColumnModel().getColumn(4).setWidth(0);
     }
-        
-    /**
-     * Checks if the user is a friend.
-     */
-    private boolean checkIfFriend(int userId) {
-        GetFriendsList friendsFetcher = new GetFriendsList();
-        JSONArray friendsList = friendsFetcher.getFriends(id);
-
-        for (int i = 0; i < friendsList.length(); i++) {
-            JSONObject friend = friendsList.getJSONObject(i);
-            if (friend.getInt("userId") == userId) {
-                return true;  // Found the user in the friends list
-            }
-        }
-        return false;  // User is not a friend
-    }    
+       
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -102,7 +93,7 @@ private UserManager userManager;
 
             },
             new String [] {
-                "Username", "Birthdate", "Status", ""
+                "Username", "Birthdate", "Status", "", ""
             }
         ));
         jScrollPane1.setViewportView(jTable1);
@@ -183,65 +174,60 @@ private UserManager userManager;
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
         // TODO add your handling code here:
         int selectedRow = jTable1.getSelectedRow();
-        if (selectedRow != -1) {
-            String username = (String) jTable1.getValueAt(selectedRow, 0);
-            int userId = getUserIdByUsername(username);
-             System.out.println("Selected username: " + username + ", User ID: " + userId);
-            if(userId==id){
-                JOptionPane.showMessageDialog(this, "You cannot send a friend request to yourself.");
-                System.out.println("Attempted to send a friend request to self.");
-                return; 
-            }
-            else if (checkIfFriend(userId)) {
-                JOptionPane.showMessageDialog(this, "This person is already a friend.");
-                System.out.println("this is a friend");
-                return;
-            } 
-            else if(checkIfFriendRequestSent(userId,id)){
-                JOptionPane.showMessageDialog(this, "Friend request already sent.");
-                System.out.println("Friend request already sent to user ID " + username);
+    if (selectedRow != -1) {
+        int userId = (int) jTable1.getValueAt(selectedRow, 4); // Hidden userId column
+        String friendStatus = (String) jTable1.getValueAt(selectedRow, 3); // Friend Status column
+        System.out.println((String) jTable1.getValueAt(selectedRow, 3));
+
+        if (userId == id) {
+            JOptionPane.showMessageDialog(this, "You cannot send a friend request to yourself.");
             return;
-            }
-            else if(checkIfFriendRequestSent(id,userId)){
-                AcceptRequest accept=new AcceptRequest(this.userManager,userId,id);
+        }
+
+        switch (friendStatus) {
+            case "Friend":
+                JOptionPane.showMessageDialog(this, "This person is already your friend.");
+                break;
+            case "Pending Sent":
+                JOptionPane.showMessageDialog(this, "Friend request already sent.");
+                break;
+            case "Pending Received":
+                AcceptRequest accept = new AcceptRequest(userManager, userId, id);
                 accept.accept();
-                JOptionPane.showMessageDialog(this, "Accepted Request By "+username);
-                jTable1.setValueAt("Friend", selectedRow, 3);
-                System.out.println("Friend request already sent to user ID " + userId);
-             return;
-            }
-            else {
-                // Send a friend request
+                JOptionPane.showMessageDialog(this, "Friend request accepted from " + jTable1.getValueAt(selectedRow, 0));
+                jTable1.setValueAt("Friend", selectedRow, 3); // Update status in the table
+                break;
+            case "Not Friend":
                 SendRequest request = new SendRequest(userManager, id, userId);
-                request.addFriend();  // Assuming this method handles sending friend requests
-                JOptionPane.showMessageDialog(this, "Friend request sent to " + username);
-                System.out.println("Friend request successfully sent to user ID " + userId); // Debugging log
-            }
+                request.addFriend();
+                JOptionPane.showMessageDialog(this, "Friend request sent to " + jTable1.getValueAt(selectedRow, 0));
+                jTable1.setValueAt("Pending Sent", selectedRow, 3); // Update status in the table
+                break;
         }
-        else{
-            JOptionPane.showMessageDialog(this, "Select a user to add as a friend.");
-        }
+    } else {
+        JOptionPane.showMessageDialog(this, "Select a user to add as a friend.");
+    }
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
         // TODO add your handling code here:
         int selectedRow = jTable1.getSelectedRow();
     if (selectedRow != -1) {
-        // Get username and userId of the selected user
-        String username = (String) jTable1.getValueAt(selectedRow, 0);
-        int userId = getUserIdByUsername(username);
+        int userId = (int) jTable1.getValueAt(selectedRow, 4);
+        String friendStatus = (String) jTable1.getValueAt(selectedRow, 3);
+
         if (userId == id) {
-            JOptionPane.showMessageDialog(this, "You cannot remove yourself from friends.");
+            JOptionPane.showMessageDialog(this, "You cannot remove yourself.");
             return;
         }
-        else if (checkIfFriend(userId)) {
+
+        if ("Friend".equals(friendStatus)) {
             RemoveFromFriends removeRequest = new RemoveFromFriends(userManager);
             removeRequest.remove(id, userId);
-            JOptionPane.showMessageDialog(this, "Friend " + username + " removed.");
-            jTable1.setValueAt("Not Friend", selectedRow, 3);
-            
+            JOptionPane.showMessageDialog(this, "Removed friend: " + jTable1.getValueAt(selectedRow, 0));
+            jTable1.setValueAt("Not Friend", selectedRow, 3); // Update status in the table
         } else {
-            JOptionPane.showMessageDialog(this, "This person is not a friend.");
+            JOptionPane.showMessageDialog(this, "This person is not your friend.");
         }
     } else {
         JOptionPane.showMessageDialog(this, "Select a user to remove from friends.");
@@ -251,44 +237,32 @@ private UserManager userManager;
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
         // TODO add your handling code here:
         int selectedRow = jTable1.getSelectedRow();
-        if (selectedRow != -1) {
-            String username = (String) jTable1.getValueAt(selectedRow, 0);
-            int userId = getUserIdByUsername(username);
-            if (userId == id) {
+    if (selectedRow != -1) {
+        int userId = (int) jTable1.getValueAt(selectedRow, 4);
+
+        if (userId == id) {
             JOptionPane.showMessageDialog(this, "You cannot block yourself.");
             return;
         }
-            
-         BlockUser blockRequest = new BlockUser(userManager, id, userId);
+
+        BlockUser blockRequest = new BlockUser(userManager, id, userId);
         blockRequest.block();
-        JOptionPane.showMessageDialog(this, "User " + username + " has been blocked.");
-        DefaultTableModel model = (DefaultTableModel) jTable1.getModel();
-        model.removeRow(selectedRow);
+        JOptionPane.showMessageDialog(this, "User blocked: " + jTable1.getValueAt(selectedRow, 0));
+        ((DefaultTableModel) jTable1.getModel()).removeRow(selectedRow); // Remove from table
     } else {
-        JOptionPane.showMessageDialog(this, "Please select a user to block.");
-    }   
+        JOptionPane.showMessageDialog(this, "Select a user to block.");
+    }  
     }//GEN-LAST:event_jButton3ActionPerformed
 
     private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
         // TODO add your handling code here:
         int selectedRow = jTable1.getSelectedRow();
-
-    // If a row is selected
     if (selectedRow != -1) {
-        // Get the username of the selected user from the table
-        String username = (String) jTable1.getValueAt(selectedRow, 0);
-
-        // Get the user ID for the selected username
-        int userId = getUserIdByUsername(username);
-
-        // Debugging: Print the selected user's details
-        System.out.println("Selected username: " + username + ", User ID: " + userId);
-
-        // Open the profile view for the selected user
-        profileframe pf = new profileframe(post, users, userId); 
-        pf.setVisible(true);  // Show the profile frame
+        int userId = (int) jTable1.getValueAt(selectedRow, 4);
+        profileframe pf = new profileframe(post, users, userId);
+        pf.setVisible(true);
     } else {
-        JOptionPane.showMessageDialog(this, "Please select a user to view the profile.");
+        JOptionPane.showMessageDialog(this, "Select a user to view their profile.");
     }
     }//GEN-LAST:event_jButton4ActionPerformed
 
@@ -297,32 +271,6 @@ private UserManager userManager;
         this.dispose();
     }//GEN-LAST:event_jButton5ActionPerformed
 
-    private int getUserIdByUsername(String username) {
-        // Look through the users list and find the user ID
-        for (User user : userManager.loadUsersList()) {
-            if (user.getUsername().equals(username)) {
-                return user.getUserId();
-            }
-        }
-        return -1;  // If not found
-    }
-    private boolean checkIfFriendRequestSent(int userId,int user2Id) {
-    GetRequests requests=new GetRequests(this.userManager);  
-    JSONArray friendRequests = requests.getFriendRequests(userId); // Get the current user's pending requests
-    System.out.println("Checking for pending requests for user ID: " + id); // Debugging
-    for (int i = 0; i < friendRequests.length(); i++) {
-        JSONObject request = friendRequests.getJSONObject(i);
-        System.out.println("Checking if request has been sent to user ID: " + userId); // Debugging
-
-        if (request.getInt("userId") == user2Id) {
-            System.out.println("Friend request already sent to user ID " + userId); // Debugging log
-            
-            return true; // Friend request has been sent
-        }
-    }
-     System.out.println("No friend request sent to user ID " + userId); // Debugging log
-    return false; // No friend request sent yet
-}
     /**
      * @param args the command line arguments
      */
@@ -356,7 +304,7 @@ private UserManager userManager;
             public void run() {
                 ArrayList<User> users = new GetUsersList().loadUsersList(); // Load users
             UserManager userManager = new UserManager(users); // Create UserManager
-            int id = 1; // Replace with the current user's ID
+            int id = 0; // Replace with the current user's ID
             String name =new String();
             new UserSearchResultsFrame(userManager, id,name).setVisible(true);
             }

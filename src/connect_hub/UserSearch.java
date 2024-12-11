@@ -16,7 +16,7 @@ public class UserSearch {
     private UserManager userManager;
 
     public UserSearch(UserManager userManager) {
-        this.userManager=userManager;
+        this.userManager = userManager;
     }
 
     public JSONArray searchUsersByUsername(String username, int currentUserId) {
@@ -30,7 +30,7 @@ public class UserSearch {
             return usersArray;
         }
 
-        //Fetch the blocked users
+        // Fetch the blocked users
         GetBlockedUsers blockedFetcher = new GetBlockedUsers(userManager);
         JSONArray blockedList = blockedFetcher.getBlockedUsers(currentUserId);
 
@@ -38,11 +38,17 @@ public class UserSearch {
         GetFriendsList friendsFetcher = new GetFriendsList();
         JSONArray friendsList = friendsFetcher.getFriends(currentUserId);
 
-        //  Iterate through all users and match the username
+        // Fetch pending friend requests
+        GetRequests requestFetcher = new GetRequests(userManager);
+        JSONArray receivedRequests = requestFetcher.getFriendRequests(currentUserId);
+
+        // Iterate through all users and match the username
         for (User user : allUsers) {
             if (user.getUsername().equalsIgnoreCase(username)) {
                 boolean isBlocked = false;
                 boolean isFriend = false;
+                boolean isPendingReceived = false;
+                boolean isPendingSent = false;
 
                 // Check if the user is blocked
                 for (int i = 0; i < blockedList.length(); i++) {
@@ -53,7 +59,7 @@ public class UserSearch {
                     }
                 }
 
-                //Check if the user is a friend
+                // Check if the user is a friend
                 for (int i = 0; i < friendsList.length(); i++) {
                     JSONObject friend = friendsList.getJSONObject(i);
                     if (friend.getInt("userId") == user.getUserId()) {
@@ -62,7 +68,26 @@ public class UserSearch {
                     }
                 }
 
-                //Add the user to the results if they are not blocked
+                // Check if there is a pending request received
+                for (int i = 0; i < receivedRequests.length(); i++) {
+                    JSONObject request = receivedRequests.getJSONObject(i);
+                    if (request.getInt("userId") == user.getUserId()) {
+                        isPendingReceived = true;
+                        break;
+                    }
+                }
+
+                // Check if there is a pending request sent
+                JSONArray sentRequests = requestFetcher.getFriendRequests(user.getUserId());
+                for (int i = 0; i < sentRequests.length(); i++) {
+                    JSONObject request = sentRequests.getJSONObject(i);
+                    if (request.getInt("userId") == currentUserId) {
+                        isPendingSent = true;
+                        break;
+                    }
+                }
+
+                // Add the user to the results if they are not blocked
                 if (!isBlocked) {
                     JSONObject userJson = new JSONObject();
                     userJson.put("userId", user.getUserId());
@@ -70,7 +95,17 @@ public class UserSearch {
                     userJson.put("username", user.getUsername());
                     userJson.put("dateOfBirth", user.getDateOfBirth().toString());
                     userJson.put("status", user.getStatus());
-                    userJson.put("friendStatus", isFriend ? "Friend" : "Not Friend");
+
+                    // Determine friend status
+                    if (isFriend) {
+                        userJson.put("friendStatus", "Friend");
+                    } else if (isPendingReceived) {
+                        userJson.put("friendStatus", "Pending Received");
+                    } else if (isPendingSent) {
+                        userJson.put("friendStatus", "Pending Sent");
+                    } else {
+                        userJson.put("friendStatus", "Not Friend");
+                    }
 
                     usersArray.put(userJson); // Add user details to JSON array
                 }
