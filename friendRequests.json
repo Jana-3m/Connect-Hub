@@ -10,5 +10,11 @@
         "user1Id": 4,
         "timestamp": "2024-12-09",
         "status": "Pending"
+    },
+    {
+        "user2Id": 5,
+        "user1Id": 2,
+        "timestamp": "2024-12-11",
+        "status": "Pending"
     }
 ]
