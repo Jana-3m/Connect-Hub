@@ -4,21 +4,25 @@
  */
 package connect_hub;
 
+import frontend.SearchResultsFrame;
+import javax.swing.JOptionPane;
+
 /**
  *
  * @author Kimo Store
  */
 
 public class MemberManager {
-    private GroupsManager groupManager;
-
-    // Constructor accepts GroupsManager instance for group-related operations
-    public MemberManager(GroupsManager groupManager) {
+    private GroupManager groupManager;
+   private SearchResultsFrame searchResults;
+    // Constructor accepts GroupManager instance for group-related operations
+    public MemberManager(GroupManager groupManager,SearchResultsFrame searchResults) {
         this.groupManager = groupManager;
+        this.searchResults=searchResults;
     }
 
     // Adds a member to the group, checks if already added
-    public void addMemberToGroup(Groups group, Member member) {
+    public void addMemberToGroup(Group group, Member member) {
         for (Member m : group.getMembers()) {
             if (m.getUser().getUserId() == member.getUser().getUserId()) {
                 System.out.println("Error: Member already exists in the group.");
@@ -26,11 +30,11 @@ public class MemberManager {
             }
         }
         group.getMembers().add(member); // Adds the new member
-        System.out.println("Member " + member.getUser().getUsername() + " added to the group.");
+        System.out.println("Member " + member.getUser().getUsername() + " is added to the group.");
     }
 
     // Removes a member by user ID
-    public void removeMemberFromGroup(Groups group, int userId) {
+    public void removeMemberFromGroup(Group group, int userId) {  //use name instead
         Member memberToRemove = null;
         for (Member member : group.getMembers()) {
             if (member.getUser().getUserId() == userId) {
@@ -47,11 +51,11 @@ public class MemberManager {
     }
 
     // Promote a member to Admin
-    public void promoteToAdmin(Groups group, int userId) {
+    public void promoteToAdmin(Group group, int userId) {
         for (Member member : group.getMembers()) {
             if (member.getUser().getUserId() == userId) {
                 member.setRole("Admin");
-                System.out.println("Member " + member.getUser().getUsername() + " promoted to Admin.");
+                System.out.println("Member " + member.getUser().getUsername() + " is promoted to Admin.");
                 return;
             }
         }
@@ -59,7 +63,7 @@ public class MemberManager {
     }
 
     // Promote a member to Primary Admin (demote existing Primary Admin)
-    public void promoteToPrimaryAdmin(Groups group, int userId) {
+    public void promoteToPrimaryAdmin(Group group, int userId) {
         // First, demote any existing Primary Admin to Admin
         for (Member member : group.getMembers()) {
             if ("Primary Admin".equals(member.getRole())) {
@@ -71,7 +75,7 @@ public class MemberManager {
         for (Member member : group.getMembers()) {
             if (member.getUser().getUserId() == userId) {
                 member.setRole("Primary Admin");
-                System.out.println("Member " + member.getUser().getUsername() + " promoted to Primary Admin.");
+                System.out.println("Member " + member.getUser().getUsername() + " is promoted to Primary Admin.");
                 return;
             }
         }
@@ -79,7 +83,7 @@ public class MemberManager {
     }
 
     // Demote Admin to Member
-    public void demoteToMember(Groups group, int userId) {
+    public void demoteToMember(Group group, int userId) {
         for (Member member : group.getMembers()) {
             if (member.getUser().getUserId() == userId) {
                 member.setRole("Member");
@@ -91,7 +95,7 @@ public class MemberManager {
     }
 
     // Member leaves the group
-    public void leaveGroup(Groups group, int userId) {
+    public void leaveGroup(Group group, int userId) {
         Member leavingMember = null;
         for (Member member : group.getMembers()) {
             if (member.getUser().getUserId() == userId) {
@@ -102,10 +106,25 @@ public class MemberManager {
 
         if (leavingMember != null) {
             leavingMember.setRole("Left");
-            group.getMembers().remove(leavingMember); // Removes the leaving member from the group
-            System.out.println("User with ID " + userId + " left the group and will not be recommended again.");
+            group.getMembers().remove(leavingMember); // Removes the leaving member from the group members list
+            groupManager.saveGroupsToFile();
+            JOptionPane.showMessageDialog(searchResults,"Left group successfully and will not be recommended again");
+            //System.out.println("User with ID " + userId + " left the group and will not be recommended again.");
         } else {
-            System.out.println("Error: Member not found in the group.");
+             JOptionPane.showMessageDialog(searchResults,"Not a member of this group already!","Error",JOptionPane.ERROR_MESSAGE);
+            //System.out.println("Error: Member not found in the group.");
         }
     }
+    
+    public Member getMemberById(int userId, Group group) {
+    for (Member member : group.getMembers()) { 
+        if (member.getUser().getUserId() == userId) { 
+            return member;
+        }
+    }
+   return null;
+}
+    
+    
+    
 }

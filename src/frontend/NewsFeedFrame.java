@@ -7,8 +7,8 @@ package frontend;
 import connect_hub.Content;
 import connect_hub.GetFriends;
 import connect_hub.GetFriendsList;
-import connect_hub.Groups;
-import connect_hub.GroupsManager;
+import connect_hub.Group;
+import connect_hub.GroupManager;
 import connect_hub.MemberManager;
 import connect_hub.PostManager;
 import connect_hub.Post;
@@ -49,10 +49,14 @@ private File image;
 private String imagePath="";
 static storiesManager sManager;
 static Stories stories;
-UserManager uManager;
-JSONArray friendsArray;
-GetFriendsList g;
-UserManager userManager;
+private UserManager uManager;
+private JSONArray friendsArray;
+private GetFriendsList g;
+private UserManager userManager;
+private GroupManager gpManager;
+private  ArrayList<Group> groups;
+
+
     /**
      * Creates new form UserPost
      */
@@ -62,7 +66,7 @@ UserManager userManager;
         this.userId=userId;
         this.users=users;
         this.post=post;
-        this.postManager=new PostManager();
+        this.postManager=new PostManager("posts.json");
         g=new GetFriendsList();
         friendsArray=g.getFriends(userId);
         this.allposts = postManager.readPosts();
@@ -74,6 +78,9 @@ UserManager userManager;
         //loadAllStories();
        loadFriendsPosts();
         uManager=new UserManager(users);
+        gpManager=new GroupManager(uManager);
+       groups=gpManager.getGroupsList();
+        
     }
 
     /**
@@ -97,7 +104,7 @@ UserManager userManager;
         scrollPane = new javax.swing.JScrollPane();
         postsScroll = new javax.swing.JPanel();
         jButton1 = new javax.swing.JButton();
-        jTextField1 = new javax.swing.JTextField();
+        SearchField = new javax.swing.JTextField();
         jLabel1 = new javax.swing.JLabel();
         CreateGroup = new javax.swing.JButton();
 
@@ -168,9 +175,9 @@ UserManager userManager;
             }
         });
 
-        jTextField1.addActionListener(new java.awt.event.ActionListener() {
+        SearchField.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jTextField1ActionPerformed(evt);
+                SearchFieldActionPerformed(evt);
             }
         });
 
@@ -191,20 +198,20 @@ UserManager userManager;
                 .addContainerGap()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createSequentialGroup()
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addGroup(layout.createSequentialGroup()
                                 .addComponent(ViewProfile)
                                 .addGap(70, 70, 70)
                                 .addComponent(jLabel1)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 127, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addGroup(javax.swing.GroupLayout.Alignment.LEADING, layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                                .addComponent(SearchField, javax.swing.GroupLayout.PREFERRED_SIZE, 175, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
                                 .addGroup(javax.swing.GroupLayout.Alignment.LEADING, layout.createSequentialGroup()
                                     .addComponent(AddImage)
                                     .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                     .addComponent(Post))
                                 .addComponent(jScrollPane1, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 226, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 77, Short.MAX_VALUE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 29, Short.MAX_VALUE)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                             .addGroup(layout.createSequentialGroup()
                                 .addComponent(jButton1)
@@ -228,13 +235,13 @@ UserManager userManager;
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                         .addComponent(ViewFriends)
                         .addComponent(jButton1)
-                        .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(SearchField, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addComponent(jLabel1))
                     .addComponent(ViewProfile))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jScrollPane4, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                    .addGroup(layout.createSequentialGroup()
                         .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 91, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -255,10 +262,9 @@ UserManager userManager;
         // TODO add your handling code here:
         String contentText = PostTextArea.getText();
           String contentId = Integer.toString(postCounter);
-          postCounter++;
-          String authorId = String.valueOf(userId);
+        postCounter++;
+        String authorId = String.valueOf(userId);
         Content c = new Content(contentId,authorId,contentText,LocalDate.now(),imagePath);
-       // System.out.println(""+imagePath);
         Post p=new Post(c);
         allposts.add(p);
         postManager.saveToFile(allposts);
@@ -266,6 +272,18 @@ UserManager userManager;
         //loadFriendsPosts(); 
     }//GEN-LAST:event_PostActionPerformed
 
+   /* public void loadGroupPosts()
+    {
+        ArrayList<Post> posts=new ArrayList<>();
+        for(int i=0; i<groups.size(); i++)
+            if(userId==)
+            
+    }
+    */
+   
+    
+    
+    
     public void loadFriendsPosts()
     {
         ArrayList<Post> p=new ArrayList<>();
@@ -274,7 +292,7 @@ UserManager userManager;
         for (int i = 0; i < friendsArray.length(); i++) {
             JSONObject jsonObject = friendsArray.getJSONObject(i); // Access each object
             int id = jsonObject.getInt("userId"); // Extract the username
-            System.out.println("Username at index " + i + ": " + id);
+            //System.out.println("Username at index " + i + ": " + id);
             p = postManager.getPostOfUser(id);
         }
        
@@ -419,13 +437,13 @@ public void loadAllStories()
         m.setVisible(true);
     }//GEN-LAST:event_jButton1ActionPerformed
 
-    private void jTextField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField1ActionPerformed
+    private void SearchFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_SearchFieldActionPerformed
         // TODO add your handling code here:
-        String username = jTextField1.getText();  // Get the search 
+        String username = SearchField.getText();  // Get the search 
         
-        UserSearchResultsFrame sf= new UserSearchResultsFrame(this.userManager,userId,username);
+        SearchResultsFrame sf= new SearchResultsFrame(this.userManager,userId,username,gpManager,postCounter);
         sf.setVisible(true);
-    }//GEN-LAST:event_jTextField1ActionPerformed
+    }//GEN-LAST:event_SearchFieldActionPerformed
 
     private void CreateGroupActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_CreateGroupActionPerformed
         // TODO add your handling code here:
@@ -466,12 +484,12 @@ public void loadAllStories()
             return;
         }
          // Automatically set the logged-in user as the primary admin
-        GroupsManager groupManager = new GroupsManager(userManager);
+        GroupManager groupManager = new GroupManager(userManager);
         groupManager.loadGroupsFromFile(); // Load existing groups
          MemberManager memberManager = new MemberManager(groupManager); // Pass the groupManager to MemberManager
         groupManager.createGroup(groupName, description, groupPicture, userId,memberManager);
          // Retrieve the created group
-        Groups createdGroup = groupManager.getGroupByName(groupName);
+        Group createdGroup = groupManager.getGroupByName(groupName);
          // Retrieve the created group and handle success or failure
         if (createdGroup != null) {
             JOptionPane.showMessageDialog(this, "Group '" + groupName + "' created successfully.", "Success", JOptionPane.INFORMATION_MESSAGE);
@@ -479,7 +497,7 @@ public void loadAllStories()
             JOptionPane.showMessageDialog(this, "Failed to create the group.", "Error", JOptionPane.ERROR_MESSAGE);
         }
     }  */ //Example to see how to load the groups etc
-new GroupCreationFrame();        
+new GroupCreationFrame(users,userId);        
     }//GEN-LAST:event_CreateGroupActionPerformed
 
     /**
@@ -524,6 +542,7 @@ new GroupCreationFrame();
     private javax.swing.JButton Logout;
     private javax.swing.JButton Post;
     private javax.swing.JTextArea PostTextArea;
+    private javax.swing.JTextField SearchField;
     private javax.swing.JButton ViewFriends;
     private javax.swing.JButton ViewProfile;
     private javax.swing.JButton jButton1;
@@ -531,7 +550,6 @@ new GroupCreationFrame();
     private javax.swing.JList<String> jList2;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane4;
-    private javax.swing.JTextField jTextField1;
     private javax.swing.JPanel postsScroll;
     private javax.swing.JScrollPane scrollPane;
     // End of variables declaration//GEN-END:variables
