@@ -5,51 +5,117 @@
 package connect_hub;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.type.TypeFactory;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import java.io.File;
-import java.io.FileNotFoundException;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 /**
  *
- * @author HP
+ * @author Kimo Store
  */
 public class GroupManager {
+    private ArrayList<Group> groups;
+    private UserManager userManager;
+
+    public GroupManager(UserManager userManager) {
+        this.groups = new ArrayList<>();
+        this.userManager = userManager;
+    }
+
+   
     
-    public ArrayList<Group> loadGroupsList()
-    {
-       try{
-         File file=new File("Groups.json");
-         
-          if (!file.exists() || file.length()==0) {
-                System.out.println("file is empty");
-                //User.setCount(0);
-                return new ArrayList<>();  //return empty list if the file is empty and exit
+    
+    public Group getGroupByName(String groupName) {
+        for (Group group : groups) {
+            if (group.getName().equalsIgnoreCase(groupName)) {
+                return group;
             }
-         
-         ObjectMapper mapper=new ObjectMapper();
-         ArrayList<Group> groups= mapper.readValue(file, TypeFactory.defaultInstance().constructCollectionType(ArrayList.class, Group.class));
-         return groups;
-        /* if (!(groups.isEmpty())) {
-         User.setCount(users.get(users.size() - 1).getUserId());  //set count to last id in list
-            }    
-         return users;
-*/
-        } 
-        catch(FileNotFoundException e)
-        {
+        }
+        return null;
+    }
+
+    public void saveGroupsToFile(ArrayList<Group> groups) {
+        ObjectMapper mapper = new ObjectMapper();
+        mapper.registerModule(new JavaTimeModule());
+        File file = new File("groups.json");
+        try {
+            mapper.writeValue(file, groups);
+            System.out.println("Groups saved successfully.");
+        } catch (IOException e) {
             e.printStackTrace();
-            return new ArrayList<>();
-        } 
-        catch(IOException x)
-        {
-            x.printStackTrace();
-            return new ArrayList<>();
-        }    
-       }   
+            System.out.println("Error saving groups to file.");
+        }
+    }
+
+    public void loadGroupsFromFile() {
+        ObjectMapper mapper = new ObjectMapper();
+        mapper.registerModule(new JavaTimeModule());
+        File file = new File("groups.json");
+        try {
+            if (file.exists() && file.length() > 0) {
+                groups = mapper.readValue(file, mapper.getTypeFactory().constructCollectionType(ArrayList.class, Group.class));
+                System.out.println("Groups loaded successfully.");
+                Group.setCount(groups.get(groups.size() - 1).getGroupId());  //set count to last id in list
+            } else {
+                groups = new ArrayList<>();
+                Group.setCount(0);
+                System.out.println("No groups found in the file.");
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+            groups = new ArrayList<>();
+            System.out.println("Error loading groups from file.");
+        }
+    }
+
+    public JSONArray getGroupsAsJsonArray() {
+        JSONArray groupsArray = new JSONArray();
+        for (Group group : groups) {
+            groupsArray.put(group.toJson());
+        }
+        return groupsArray;
     }
     
+    public ArrayList<Group> getGroupsList()
+    {
+        loadGroupsFromFile();
+        return groups;
+    }
     
+   /* public void savePostsToFile(ArrayList<Post> allposts) {
+    String fileName = "groupPosts.json";
+    JSONArray postArray = new JSONArray();
+    
+    for (Post post : allposts) {
+        JSONObject j = new JSONObject();
+      
+        Content content = post.getContent();
+        
+        j.put("content", content.getContent());
+        j.put("authorId", content.getAuthorId());
+        j.put("contentId", content.getContentId());
+        j.put("image", content.getImage());
+        j.put("date", content.getTimeStamp().toString());
+        
+        postArray.put(j);  
+    }
+    
+    try {
+        FileWriter writer = new FileWriter(fileName);
+        writer.write(postArray.toString(6)); 
+        writer.close();
+    } catch (IOException e) {
+        System.out.println("Error saving post to file: " + e.getMessage());
+    }
+}  */
+    
+    
+    
+    
+}
+
 

@@ -19,6 +19,12 @@ public class Member {
         this.user = user;
         this.role = status;
     }
+    
+    
+    public Member()
+    {
+        
+    }
 
     // Getter and Setter for user
     public User getUser() {

@@ -46,7 +46,7 @@ public class profileframe extends javax.swing.JFrame {
         this.setVisible(true);
         this.post=post;
         profile = new Profile(); // Initialize the Profile object
-        postManager = new PostManager();
+        postManager = new PostManager("posts.json");
         posts =PostManager.readPosts();
         this.userID=userID;
         this.users=users;
