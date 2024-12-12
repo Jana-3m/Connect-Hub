@@ -4,9 +4,16 @@
  */
 package frontend;
 
+import connect_hub.GetRequests;
 import connect_hub.Notification;
+import connect_hub.NotificationManager;
+import connect_hub.User;
+import connect_hub.UserManager;
+import java.util.ArrayList;
 import javax.swing.DefaultListModel;
 import javax.swing.JOptionPane;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 /**
  *
@@ -14,14 +21,41 @@ import javax.swing.JOptionPane;
  */
 public class Notifications extends javax.swing.JFrame {
 
+    static ArrayList<Notification> allNotf=new ArrayList<>();
+    static int userId;
+    static ArrayList<User> users=new ArrayList<>();
+    UserManager u=new UserManager(users);
+    static ArrayList<Notification> notf = new ArrayList<>();
+    static NotificationManager nm = new NotificationManager(notf);
+    static int notfCounter= 1;
+
     /**
      * Creates new form Notifications
      */
-    public Notifications() {
+    public Notifications(int userId,ArrayList<User> users) {
         initComponents();
-        DefaultListModel<String> listModel = new DefaultListModel<>();
-listModel.addElement("Option 1");
-jList1.setModel(listModel);
+        this.userId=userId;
+        this.users=users;
+        users=u.loadUsersList();
+        this.allNotf=nm.readNotifications();
+        System.out.println(""+allNotf.size());
+        System.out.println(""+notf);
+        notfCounter=allNotf.size();
+        loadNotifications(userId);
+
+    }
+
+    public void loadNotifications(int userID) {
+        DefaultListModel<String> jlist1 = new DefaultListModel<>();
+        for (Notification n : allNotf) {
+            int id = n.getUser1();
+            if (n.getType().equals("FriendRequest")&!n.getSeen() & n.getUser2() == userId)
+            {
+                String username=users.get(id-1).getUsername();
+                jlist1.addElement(username+" has sent you a friend request!");
+            }
+        }
+        jList1.setModel(jlist1);
     }
 
     /**
@@ -76,25 +110,27 @@ jList1.setModel(listModel);
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
         
-        String selectedValue = jList1.getSelectedValue();   //ADDITIONS NEEDED!!!
-         Object[] options = {"Accept", "Delete"};
-        
+        /*String selectedValue = jList1.getSelectedValue();   //ADDITIONS NEEDED!!!
+        System.out.println("CHECK!!"+ selectedValue);
+        Object[] options = {"Accept", "Delete"};
+
         // Show the JOptionPane with the custom options
         int response = JOptionPane.showOptionDialog(this,
-                "New Friend Request from user: " ,"Friend Request",JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE,null, options, options[0]);
+                "New Friend Request from user: ", "Friend Request", JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, options, options[0]);
         
         if (response == 0) {
             // Accept
-            JOptionPane.showMessageDialog(this, "You accepted the friend request from " );
+            JOptionPane.showMessageDialog(this, "You are now friends! ");
             
+
         } else if (response == 1) {
             // Delete
-            JOptionPane.showMessageDialog(this, "You deleted the friend request from " );
+            JOptionPane.showMessageDialog(this, "You deleted the friend request from ");
         } else {
             // X pressed
             JOptionPane.showMessageDialog(this, "No action taken.");
-        }
-    
+        }*/
+
     }//GEN-LAST:event_jButton1ActionPerformed
 
     /**
@@ -127,7 +163,7 @@ jList1.setModel(listModel);
         /* Create and display the form */
         java.awt.EventQueue.invokeLater(new Runnable() {
             public void run() {
-                new Notifications().setVisible(true);
+                new Notifications(userId, users ).setVisible(true);
             }
         });
     }
