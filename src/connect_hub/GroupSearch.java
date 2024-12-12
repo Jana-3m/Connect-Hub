@@ -19,9 +19,9 @@ public class GroupSearch {
     
     public GroupSearch(GroupManager gManager)
     {
-     groupManager=gManager;
+     this.groupManager=gManager;
      groupManager.loadGroupsFromFile();
-     groups=groupManager.getGroupsList();
+     this.groups=groupManager.getGroupsList();
      searchResults=new ArrayList<>();
      
     }

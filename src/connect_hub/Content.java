@@ -28,6 +28,10 @@ public class Content {
         setTimeStamp(timeStamp);
         this.image=image;
     }
+    public Content()
+    {
+        
+    }
 
     //setters
     public void setContentId(String contentId) {

@@ -4,7 +4,10 @@
  */
 package connect_hub;
 
+import frontend.GroupFrame;
 import frontend.SearchResultsFrame;
+import java.util.ArrayList;
+import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 
 /**
@@ -14,11 +17,17 @@ import javax.swing.JOptionPane;
 
 public class MemberManager {
     private GroupManager groupManager;
-   private SearchResultsFrame searchResults;
+   private JFrame frame;
+   private ArrayList<Group> groups;
     // Constructor accepts GroupManager instance for group-related operations
-    public MemberManager(GroupManager groupManager,SearchResultsFrame searchResults) {
+    public MemberManager(GroupManager groupManager,JFrame frame) {
         this.groupManager = groupManager;
-        this.searchResults=searchResults;
+        groupManager.loadGroupsFromFile();
+        groups=groupManager.getGroupsList();
+        if(frame instanceof SearchResultsFrame)
+        this.frame=(SearchResultsFrame)frame;
+        else  if(frame instanceof GroupFrame)
+            this.frame=(GroupFrame) frame;
     }
 
     // Adds a member to the group, checks if already added
@@ -107,11 +116,11 @@ public class MemberManager {
         if (leavingMember != null) {
             leavingMember.setRole("Left");
             group.getMembers().remove(leavingMember); // Removes the leaving member from the group members list
-            groupManager.saveGroupsToFile();
-            JOptionPane.showMessageDialog(searchResults,"Left group successfully and will not be recommended again");
+            groupManager.saveGroupsToFile(groups);
+            JOptionPane.showMessageDialog(frame,"Left group successfully and will not be recommended again");
             //System.out.println("User with ID " + userId + " left the group and will not be recommended again.");
         } else {
-             JOptionPane.showMessageDialog(searchResults,"Not a member of this group already!","Error",JOptionPane.ERROR_MESSAGE);
+             JOptionPane.showMessageDialog(frame,"Not a member of this group already!","Error",JOptionPane.ERROR_MESSAGE);
             //System.out.println("Error: Member not found in the group.");
         }
     }

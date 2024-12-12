@@ -26,6 +26,9 @@ public class GroupManager {
         this.userManager = userManager;
     }
 
+   
+    
+    
     public Group getGroupByName(String groupName) {
         for (Group group : groups) {
             if (group.getName().equalsIgnoreCase(groupName)) {
@@ -35,7 +38,7 @@ public class GroupManager {
         return null;
     }
 
-    public void saveGroupsToFile() {
+    public void saveGroupsToFile(ArrayList<Group> groups) {
         ObjectMapper mapper = new ObjectMapper();
         mapper.registerModule(new JavaTimeModule());
         File file = new File("groups.json");
@@ -83,7 +86,7 @@ public class GroupManager {
         return groups;
     }
     
-    public void savePostsToFile(ArrayList<Post> allposts) {
+   /* public void savePostsToFile(ArrayList<Post> allposts) {
     String fileName = "groupPosts.json";
     JSONArray postArray = new JSONArray();
     
@@ -108,7 +111,7 @@ public class GroupManager {
     } catch (IOException e) {
         System.out.println("Error saving post to file: " + e.getMessage());
     }
-}
+}  */
     
     
     

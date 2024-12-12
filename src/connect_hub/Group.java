@@ -90,6 +90,11 @@ public class Group {
     {
         return posts;
     }
+    
+    public void setPosts(ArrayList<Post> posts)
+    {
+     this.posts=posts;
+    }
 
     public ArrayList<Member> getMembers() {
         return members;

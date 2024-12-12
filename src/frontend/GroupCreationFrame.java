@@ -202,7 +202,7 @@ String descrip=description.getText().trim();
        Member m=new Member(uManager.getUserById(userId),"Primary Admin");
        g.addMember(m);
        groups.add(g);
-       gpManager.saveGroupsToFile();
+       gpManager.saveGroupsToFile(groups);
      
        System.out.println(g.getMembers());
       JOptionPane.showMessageDialog(this,"Group '"+groupName+"' has been created successfully");    

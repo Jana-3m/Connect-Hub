@@ -6,27 +6,6 @@ package connect_hub;
 
 import org.json.JSONObject;
 
-/**
- *
- * @author Kimo Store
- */
-
-
-import java.io.IOException;
-import java.util.Date;
-import java.util.logging.Level;
-import java.util.logging.Logger;
-import org.json.JSONArray;
-import java.io.IOException;
-import java.time.LocalDate;
-import java.util.Date;
-import java.util.logging.Level;
-import java.util.logging.Logger;
-import org.json.JSONArray;
-
-import org.json.JSONArray;
-import org.json.JSONObject;
-
 public class SendFriendRequest {
     private FriendRelationship relationship;
     private String requestFilePath="friendRequests.json";

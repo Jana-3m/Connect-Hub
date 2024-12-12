@@ -132,6 +132,9 @@ private GroupManager gManager;
                 @Override
                 public void actionPerformed(ActionEvent e) {
                  memberManager.leaveGroup(currentGroup, userId);
+                 viewButton.setEnabled(false);
+                 leaveButton.setEnabled(false);
+                 leaveButton.setText("Left group");
                 //displayGroupResults(results,userId);
                 }
             });
@@ -141,7 +144,7 @@ private GroupManager gManager;
                 public void actionPerformed(ActionEvent e) {
                     if(currentGroup.getMembers().contains(member))
                     {
-                        GroupFrame gf=new GroupFrame(currentGroup,userId,postCounter);
+                        GroupFrame gf=new GroupFrame(currentGroup,userId,postCounter,memberManager);
                         viewButton.setEnabled(false);
                      dispose();
                     }
