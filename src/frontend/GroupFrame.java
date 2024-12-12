@@ -8,9 +8,7 @@ import connect_hub.Content;
 import connect_hub.GetMemberRole;
 import connect_hub.Group;
 import connect_hub.GroupManager;
-import connect_hub.GroupRequestsManager;
-import connect_hub.Member;
-import connect_hub.MemberManager;
+
 import connect_hub.Post;
 import connect_hub.PostManager;
 import connect_hub.User;
@@ -44,7 +42,7 @@ public class GroupFrame extends javax.swing.JFrame {
 
     /**
      * Creates new form GroupFrame
-     */
+     */NotificationFactory nf;
     private Group group;
     private ArrayList<Post> posts;
     private int userId;
@@ -319,10 +317,15 @@ public class GroupFrame extends javax.swing.JFrame {
      Content c = new Content(contentId,authorId,contentText,LocalDate.now(),imagePath);
         Post p=new Post(c);
         posts.add(p);
+<<<<<<< Updated upstream
         groups.get(groupId-1).setPosts(posts);
       //group.setPosts(posts);
       groupManager.saveGroupsToFile(groups);
       // postManager.saveToFile(posts);  //save to group posts file
+=======
+       postManager.saveToFile(posts);  //save to group posts file
+       
+>>>>>>> Stashed changes
        ArrayList<Post> newPost=new ArrayList<>();
        newPost.add(p);
        DisplayGroupPosts(newPost);
