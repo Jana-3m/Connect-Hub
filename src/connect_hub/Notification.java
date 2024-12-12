@@ -6,6 +6,7 @@ package connect_hub;
 
 import java.io.FileWriter;
 import java.io.IOException;
+import java.time.LocalDate;
 import org.json.JSONObject;
 
 /**
@@ -19,18 +20,20 @@ public class Notification {
     private int user1; // sender
     private int user2; // receiver
     private boolean seen;
+    private LocalDate date;
     public Notification(int notificationID, String type, int user1, int user2) {
         setNotificationID(notificationID);
         setType(type);
         setUser1(user1);
         setUser2(user2);
-      this.seen=false;
+      setSeen(false);
+      setDate(LocalDate.now());
     }
     public void setNotificationID(int notificationID) {
         this.notificationID = notificationID;
     }
 
-    public void setType(String Type) {
+    public void setType(String type) {
         this.type = type;
     }
 
@@ -41,6 +44,15 @@ public class Notification {
     public void setUser2(int user2) {
         this.user2 = user2;
     }
+
+    public LocalDate getDate() {
+        return date;
+    }
+
+    public void setDate(LocalDate date) {
+        this.date = date;
+    }
+    
 
     public int getNotificationID() {
         return notificationID;
@@ -58,26 +70,14 @@ public class Notification {
         return user2;
     }
     
-    public void isSeen(boolean seen)
+    public void setSeen(boolean seen)
     {
-        seen=true;
+        this.seen=seen;
     }
     public boolean getSeen()
     {
         return seen;
     }
-    public void saveToFile(JSONObject j) {
-        JSONObject jsonFile = new JSONObject();
-        jsonFile.put("notificationID", notificationID);
-        jsonFile.put("type", type);
-        jsonFile.put("user1", user1);
-        jsonFile.put("user2", user2);
-        jsonFile.put("seen", seen);
-        try (FileWriter fileWriter = new FileWriter("Notifications.json", true)) {
-            fileWriter.write(jsonFile.toString());
-        } catch (IOException e) {
-            System.err.println("Error saving notification to file: " + e.getMessage());
-        }
-    }
+    
     
 }
