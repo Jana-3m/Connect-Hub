@@ -4,7 +4,10 @@
  */
 package connect_hub;
 
+import frontend.GroupFrame;
 import frontend.SearchResultsFrame;
+import java.util.ArrayList;
+import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -17,13 +20,19 @@ public class GroupRequestsManager {
     private GroupManager groupManager;
     private GetMemberRole memberStatusChecker;
     private UserManager userManager;
-    private SearchResultsFrame searchFrame;
+    private JFrame frame;
+    private ArrayList<Group> groups;
 
-    public GroupRequestsManager(GroupManager groupManager, GetMemberRole memberStatusChecker, UserManager userManager,SearchResultsFrame searchFrame) {
+    public GroupRequestsManager(GroupManager groupManager, GetMemberRole memberStatusChecker, UserManager userManager,JFrame frame) {
         this.groupManager = groupManager;
+        groupManager.loadGroupsFromFile();
+        groups=groupManager.getGroupsList();
         this.memberStatusChecker = memberStatusChecker;
         this.userManager = userManager;
-        this.searchFrame=searchFrame;
+       if(frame instanceof SearchResultsFrame)
+        this.frame=(SearchResultsFrame)frame;
+        else  if(frame instanceof GroupFrame)
+            this.frame=(GroupFrame) frame;
     }
 
     public void sendJoinRequest(int userId, String groupName) 
@@ -32,7 +41,7 @@ public class GroupRequestsManager {
         for (int i = 0; i < requests.length(); i++) {
             JSONObject request = requests.getJSONObject(i);
             if (request.getInt("userId") == userId && request.getString("groupName").equalsIgnoreCase(groupName)) {
-                JOptionPane.showMessageDialog(searchFrame,"Request already exists for this group.","Error",JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(frame,"Request already exists for this group.","Error",JOptionPane.ERROR_MESSAGE);
                // System.out.println("Error: Request already exists for this group.");
                 return;
             }
@@ -45,7 +54,7 @@ public class GroupRequestsManager {
 
         requests.put(newRequest);
         JsonFileManager.writeJsonFile("groupJoinRequests.json", requests);
-        JOptionPane.showMessageDialog(searchFrame, "Join Request sent for group: "+groupName);
+        JOptionPane.showMessageDialog(frame, "Join Request sent for group: "+groupName);
         //System.out.println("Join request sent for group: " + groupName);
     }
 
@@ -92,6 +101,7 @@ public class GroupRequestsManager {
                     if (user != null) {
                         Member newMember = new Member(user, "Member");
                         group.getMembers().add(newMember);
+                        groupManager.saveGroupsToFile(groups);
                         System.out.println("Join request approved and user added to the group.");
                     } else {
                         System.out.println("Error: User not found.");
@@ -106,7 +116,8 @@ public class GroupRequestsManager {
         if (found) {
             JsonFileManager.writeJsonFile("groupJoinRequests.json", requests);
         } else {
-            System.out.println("Error: No such join request found.");
+            JOptionPane.showMessageDialog(frame, "Request already accepted!","Error",JOptionPane.ERROR_MESSAGE);
+           // System.out.println("Error: No such join request found.");
         }
     }
 
@@ -148,6 +159,9 @@ public class GroupRequestsManager {
     }
     return groupRequests;
 }
+    
+    
+    
 
     private boolean hasAdminPrivileges(int userId, String groupName) {
         Group group = groupManager.getGroupByName(groupName);

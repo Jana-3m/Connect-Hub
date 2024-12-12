@@ -5,26 +5,36 @@
 package frontend;
 
 import connect_hub.Content;
+import connect_hub.GetMemberRole;
 import connect_hub.Group;
 import connect_hub.GroupManager;
+import connect_hub.GroupRequestsManager;
+import connect_hub.Member;
+import connect_hub.MemberManager;
 import connect_hub.Post;
 import connect_hub.PostManager;
 import connect_hub.User;
 import connect_hub.UserManager;
+import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Image;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.io.File;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import javax.swing.BoxLayout;
 import javax.swing.DefaultListModel;
 import javax.swing.ImageIcon;
+import javax.swing.JButton;
 import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextArea;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 /**
  *
@@ -45,24 +55,38 @@ public class GroupFrame extends javax.swing.JFrame {
     private UserManager userManager;
     private ArrayList<User> users;
     private PostManager postManager;
+    private MemberManager memberManager;
+    private JSONArray joinRequests;
+    private GroupRequestsManager requestManager;
+    private GetMemberRole memberRole;
+    private ArrayList<Group> groups;
+    private int groupId;
     
-    
-    public GroupFrame(Group group,int userId,int postCounter) {
+    public GroupFrame(Group group,int userId,int postCounter,MemberManager memberManager) {
        
         this.userId=userId;
+        this.group=group; 
+        this.groupId=group.getGroupId();
         this.postCounter=postCounter;
         this.users=new ArrayList<>();
         userManager=new UserManager(users);
         groupManager=new GroupManager(userManager);
         groupManager.loadGroupsFromFile();
-        postManager=new PostManager("groupPosts.json");
-        posts=PostManager.readPosts();
-                
+       groups=groupManager.getGroupsList();
+        
+       // postManager=new PostManager("groupPosts.json");
+        posts=group.getPosts();
+        
+        this.memberManager=memberManager; 
+        memberRole=new GetMemberRole();
+        requestManager=new GroupRequestsManager(groupManager,memberRole,userManager,this);
+       
+        
         initComponents();
         setVisible(true);
         DisplayGroupPosts(posts);
-      this.group=group; 
-       ArrayList<Post> posts=group.getPosts();
+     
+       ArrayList<Post> posts=group.getPosts();   
       ImageIcon icon=new ImageIcon(group.getGroupPicture());
       Image img = icon.getImage();  
       Image scaledImg = img.getScaledInstance(100, 100, Image.SCALE_SMOOTH);  //scaling the photo
@@ -72,14 +96,34 @@ public class GroupFrame extends javax.swing.JFrame {
        DefaultListModel <String> list=new DefaultListModel<>();
        list.addElement(group.getDescription());
        description.setModel(list);
-     
+       
+       if(memberManager.getMemberById(userId, group).getRole().equals("Primary Admin"))
+        primaryAdminDisplay();   //displays admin buttons
     
     }
+    
+    
+    public void primaryAdminDisplay()
+    {
+        joinRequests=requestManager.getJoinRequests(group.getName());
+      //setLayout(new BoxLayout(getContentPane(), BoxLayout.Y_AXIS)); 
+   JButton acceptJoin = new JButton("Join Requests");
+  acceptJoin.setBounds(490, 50, 120, 27);  // x, y, width, height
+       add(acceptJoin);   
+        acceptJoin.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+            ViewRequests view=new ViewRequests(joinRequests,group,userId,groupManager,userManager.loadUsersList());
 
+            } });   
+       
+    }
+   
  
     public void DisplayGroupPosts(ArrayList<Post> posts)     
     {
-         postsScroll.setLayout(new BoxLayout(postsScroll, BoxLayout.Y_AXIS));
+      postsScroll.setLayout(new BoxLayout(postsScroll, BoxLayout.Y_AXIS));
+      
       for(Post post:posts)
       {
       String content = post.getContent().getContent();
@@ -94,12 +138,12 @@ public class GroupFrame extends javax.swing.JFrame {
         postText.setLineWrap(true);
         postText.setEditable(false);
         postText.setBackground(new Color(240, 240, 240));
-        System.out.println("Image Path: " + image);
+       // System.out.println("Image Path: " + image);
          if ( image!= null )
          {
             ImageIcon ic = new ImageIcon( post.getContent().getImage());
             Image img=ic.getImage();
-           Image resizedImg = img.getScaledInstance(200, 200, 200);
+           Image resizedImg = img.getScaledInstance(150, 150, 150);
             ic = new ImageIcon(resizedImg);
             JLabel imageLabel = new JLabel(ic);
             //imageLabel.setIcon(i);
@@ -140,6 +184,7 @@ public class GroupFrame extends javax.swing.JFrame {
         PostTextArea = new javax.swing.JTextArea();
         AddImage = new javax.swing.JButton();
         Back = new javax.swing.JButton();
+        Leave = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("View Group");
@@ -163,7 +208,7 @@ public class GroupFrame extends javax.swing.JFrame {
         postsScroll.setLayout(postsScrollLayout);
         postsScrollLayout.setHorizontalGroup(
             postsScrollLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 464, Short.MAX_VALUE)
+            .addGap(0, 547, Short.MAX_VALUE)
         );
         postsScrollLayout.setVerticalGroup(
             postsScrollLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -191,28 +236,30 @@ public class GroupFrame extends javax.swing.JFrame {
             }
         });
 
+        Leave.setText("Leave");
+        Leave.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                LeaveActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(groupPhoto, javax.swing.GroupLayout.PREFERRED_SIZE, 113, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 82, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel2))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createSequentialGroup()
-                        .addGap(18, 18, 18)
-                        .addComponent(jLabel2))
-                    .addGroup(layout.createSequentialGroup()
-                        .addContainerGap()
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 163, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 82, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                    .addGroup(layout.createSequentialGroup()
-                        .addContainerGap()
-                        .addComponent(groupPhoto, javax.swing.GroupLayout.PREFERRED_SIZE, 113, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(scrollPane, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
-                        .addGap(39, 39, 39))
+                        .addGap(0, 0, Short.MAX_VALUE)
+                        .addComponent(scrollPane, javax.swing.GroupLayout.PREFERRED_SIZE, 401, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(90, 90, 90))
                     .addGroup(layout.createSequentialGroup()
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                             .addGroup(layout.createSequentialGroup()
@@ -220,15 +267,19 @@ public class GroupFrame extends javax.swing.JFrame {
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                 .addComponent(AddImage))
                             .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 267, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(119, 119, 119)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addComponent(Back)
-                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
+                        .addGap(20, 20, 20))))
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(Leave)
+                .addContainerGap())
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addContainerGap()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                     .addGroup(layout.createSequentialGroup()
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -237,17 +288,23 @@ public class GroupFrame extends javax.swing.JFrame {
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                             .addComponent(Post)
                             .addComponent(AddImage)))
-                    .addComponent(groupPhoto, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 102, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(jLabel2)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(groupPhoto, javax.swing.GroupLayout.PREFERRED_SIZE, 102, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createSequentialGroup()
-                        .addComponent(jLabel2)
-                        .addGap(73, 73, 73)
-                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 68, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(46, 46, 46)
+                        .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 22, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addComponent(scrollPane, javax.swing.GroupLayout.PREFERRED_SIZE, 229, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(0, 30, Short.MAX_VALUE))
+                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 68, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(0, 0, Short.MAX_VALUE))
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(scrollPane, javax.swing.GroupLayout.PREFERRED_SIZE, 212, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(Leave)
+                        .addContainerGap())))
         );
 
         pack();
@@ -262,7 +319,10 @@ public class GroupFrame extends javax.swing.JFrame {
      Content c = new Content(contentId,authorId,contentText,LocalDate.now(),imagePath);
         Post p=new Post(c);
         posts.add(p);
-       postManager.saveToFile(posts);  //save to group posts file
+        groups.get(groupId-1).setPosts(posts);
+      //group.setPosts(posts);
+      groupManager.saveGroupsToFile(groups);
+      // postManager.saveToFile(posts);  //save to group posts file
        ArrayList<Post> newPost=new ArrayList<>();
        newPost.add(p);
        DisplayGroupPosts(newPost);
@@ -286,6 +346,12 @@ public class GroupFrame extends javax.swing.JFrame {
         // TODO add your handling code here:
         dispose();
     }//GEN-LAST:event_BackActionPerformed
+
+    private void LeaveActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_LeaveActionPerformed
+        // TODO add your handling code here:
+        memberManager.leaveGroup(group, userId);
+        dispose();  //after leaving you shouldn't be able to view group again
+    }//GEN-LAST:event_LeaveActionPerformed
 
     /**
      * @param args the command line arguments
@@ -325,6 +391,7 @@ public class GroupFrame extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton AddImage;
     private javax.swing.JButton Back;
+    private javax.swing.JButton Leave;
     private javax.swing.JButton Post;
     private javax.swing.JTextArea PostTextArea;
     private javax.swing.JList<String> description;
