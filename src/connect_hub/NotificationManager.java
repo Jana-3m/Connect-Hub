@@ -56,7 +56,7 @@ public class NotificationManager {
         }
     }
 
-    public ArrayList<Notification> readNotifications() {
+    public static ArrayList<Notification> readNotification() {
 
         try {
             String json = new String(Files.readAllBytes(Paths.get("Notifications.json")));
