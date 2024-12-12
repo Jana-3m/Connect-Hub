@@ -4,10 +4,11 @@
  */
 package frontend;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.type.TypeFactory;
 import connect_hub.Group;
 import connect_hub.GroupManager;
+import connect_hub.Member;
+import connect_hub.User;
+import connect_hub.UserManager;
 import java.awt.Image;
 import java.awt.image.BufferedImage;
 import java.io.File;
@@ -27,18 +28,26 @@ public class GroupCreationFrame extends javax.swing.JFrame {
     /**
      * Creates new form GroupCreationFrame
      */
-   ArrayList<Group> groups;
-   GroupManager gpManager;
-   String imagePath=null;
-    public GroupCreationFrame() {
+   private ArrayList<Group> groups;
+   private GroupManager gpManager;
+   private String imagePath=null;
+   private UserManager uManager;
+  private ArrayList<User> users;
+  private int userId;
+  
+    public GroupCreationFrame(ArrayList<User> users,int userId) {
         initComponents();
-       gpManager=new GroupManager();
-       groups= gpManager.loadGroupsList();
+        
+        uManager=new UserManager(users);
+       gpManager=new GroupManager(uManager);
+       gpManager.loadGroupsFromFile();
+       groups= gpManager.getGroupsList();
+       this.userId=userId;
        
        setVisible(true);
        try    //setting default group picture
        {
-       BufferedImage img = ImageIO.read(new File("C:\\Users\\HP\\Pictures\\groupDefault.png"));
+       BufferedImage img = ImageIO.read(new File("C:\\Users\\HP\\Documents\\Programming 2\\Connect-Hub\\groupDefault.png"));
       ImageIcon imgIcon = new ImageIcon(img.getScaledInstance(GroupPhoto.getWidth(),GroupPhoto .getHeight(), Image.SCALE_SMOOTH));
        GroupPhoto.setIcon(imgIcon); 
        }
@@ -177,32 +186,28 @@ public class GroupCreationFrame extends javax.swing.JFrame {
 
     private void CreateGroupActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_CreateGroupActionPerformed
         // TODO add your handling code here:
-String groupName=name.getText().trim();  //validate if name exists already
+String groupName=name.getText().trim();  
 String descrip=description.getText().trim();
       if(groupName.isEmpty() || descrip.isEmpty())    
    JOptionPane.showMessageDialog(this, "Some Fields are Empty!", "Error", JOptionPane.ERROR_MESSAGE);
       else{
-          if(imagePath==null)
-           imagePath="C:\\Users\\HP\\Pictures\\groupDefault.png";
+           if (groupName.length() < 3)
+           {
+      JOptionPane.showMessageDialog(this, "Group name must be more than 3 characters.","Error",JOptionPane.ERROR_MESSAGE);
+            }
+    else
+        {  if(imagePath==null)
+           imagePath="C:\\Users\\HP\\Documents\\Programming 2\\Connect-Hub\\groupDefault.png";
          Group g=new Group(groupName,descrip,imagePath);
-        ObjectMapper mapper=new ObjectMapper();
-        try{
-      File file=new File("Groups.json");      
-     if( file.exists()&& file.length()>0)
-      {
-       groups = mapper.readValue(file, TypeFactory.defaultInstance().constructCollectionType(ArrayList.class, Group.class)); 
-      }
-        groups.add(g);
-      mapper.writeValue(file, groups);
+       Member m=new Member(uManager.getUserById(userId),"Primary Admin");
+       g.addMember(m);
+       groups.add(g);
+       gpManager.saveGroupsToFile();
+     
+       System.out.println(g.getMembers());
       JOptionPane.showMessageDialog(this,"Group '"+groupName+"' has been created successfully");    
             dispose();
-        }        
-      catch(IOException e)
-      {
-       e.printStackTrace();   
-      }
-       
-          
+           }
       }
       
         
@@ -238,7 +243,7 @@ String descrip=description.getText().trim();
         /* Create and display the form */
         java.awt.EventQueue.invokeLater(new Runnable() {
             public void run() {
-                new GroupCreationFrame().setVisible(true);
+               // new GroupCreationFrame().setVisible(true);
             }
         });
     }

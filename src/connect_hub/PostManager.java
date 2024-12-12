@@ -24,12 +24,14 @@ import org.json.JSONObject;
 public class PostManager {
 
     private static ArrayList<Post> allposts;
+   private static String filename;
     Post post;
 
 
-    public PostManager() 
+    public PostManager(String filename) 
     {
         this.allposts = new ArrayList<>();
+        this.filename=filename;
     }
 
     public ArrayList<Post> getPostOfUser(int userID) {
@@ -49,23 +51,10 @@ public class PostManager {
         return userPosts;     //return list of posts for the given userId
     }
 
-    public void displayPosts(int userID) {
-        ArrayList<Post> userP = getPostOfUser(userID);
-        for (int i = 0; i < userP.size(); i++) {
-            post = userP.get(i);
-            System.out.println("Post ID: " + post.getContent().getContentId());
-            System.out.println("Content: " + post.getContent().getContent());
-            System.out.println("Timestamp: " + post.getContent().dateToStringFormat(LocalDate.MAX));
-            System.out.println("Image URL: " + post.getContent().getImage());
-
-            System.out.println("-----------------------------------");
-
-        }
-    }
-//database handling added
+    
 
 public void saveToFile(ArrayList<Post> allposts) {
-    String fileName = "posts.json";
+    String fileName = filename;
     JSONArray postArray = new JSONArray();
     
     for (Post post : allposts) {
@@ -96,7 +85,7 @@ public void saveToFile(ArrayList<Post> allposts) {
          allposts.clear();
         try {
             
-            String json = new String(Files.readAllBytes(Paths.get("posts.json")));
+            String json = new String(Files.readAllBytes(Paths.get(filename)));
             JSONArray postArray = new JSONArray(json);
             DateTimeFormatter formatter = DateTimeFormatter.ISO_DATE;
             for (int i = 0; i < postArray.length(); i++) {
