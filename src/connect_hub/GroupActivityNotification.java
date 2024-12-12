@@ -19,6 +19,7 @@ public class GroupActivityNotification extends Notification {
         super(notificationID, type, user1, user2);
         setGroupID(groupID);
     }
+   
     public void setGroupID(int groupID)
     {
         this.groupID=groupID;
@@ -27,8 +28,8 @@ public class GroupActivityNotification extends Notification {
     {
         return groupID;
     }
-    @Override
-     public void saveToFile(JSONObject j) {
+    /*@Override
+     public void saveToFile() {
         JSONObject jsonFile = new JSONObject();
         jsonFile.put("notificationID", super.getNotificationID());
         jsonFile.put("type", super.getType());
@@ -41,7 +42,7 @@ public class GroupActivityNotification extends Notification {
         } catch (IOException e) {
             System.err.println("Error saving notification to file: " + e.getMessage());
         }
-    }
+    }*/
 }
             
 
