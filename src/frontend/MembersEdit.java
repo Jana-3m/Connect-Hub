@@ -96,9 +96,8 @@ membersPanel.removeAll();
             removeButton.addActionListener(new ActionListener() {
                         @Override
                         public void actionPerformed(ActionEvent e) {
-           memberManager.removeMemberFromGroup(group, memberId);
-           
-           groupManager.saveGroupsToFile(groups);
+         ArrayList<Group>g= memberManager.removeMemberFromGroup(group, memberId);
+           groupManager.saveGroupsToFile(g);
            removeButton.setEnabled(false);
            
            
@@ -131,8 +130,9 @@ membersPanel.removeAll();
                             if(memberRole.equals("Member"))   //if a normal memebr is promoted
                            {
              memberManager.promoteToAdmin(group,memberId ); 
-             //groupManager.saveGroupsToFile(groups);         //SAVE
+             groupManager.saveGroupsToFile(groups);         //SAVE
              promoteButton.setEnabled(false);
+            
            //demoteButton.setEnabled(false);
            
           promoteButton.setText("Member promoted to Admin");
@@ -143,7 +143,11 @@ membersPanel.removeAll();
                groupManager.saveGroupsToFile(groups);     //SAVE
           promoteButton.setEnabled(false);
           demoteButton.setEnabled(false);
-          promoteButton.setText("Admin promoted to Primary Admin");                      
+          promoteButton.setText("Admin promoted to Primary Admin"); 
+          userLabel.removeAll();
+           membersPanel.remove(panel);
+           membersPanel.revalidate();
+           membersPanel.repaint();
            }
                    }
                     });
