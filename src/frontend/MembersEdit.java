@@ -286,7 +286,7 @@ membersPanel.removeAll();
         /* Create and display the form */
         java.awt.EventQueue.invokeLater(new Runnable() {
             public void run() {
-                //new MembersEdit().setVisible(true);
+                new MembersEdit().setVisible(true);
             }
         });
     }

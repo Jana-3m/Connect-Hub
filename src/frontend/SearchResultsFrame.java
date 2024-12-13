@@ -16,6 +16,7 @@ import connect_hub.GroupRequestsManager;
 import connect_hub.GroupSearch;
 import connect_hub.Member;
 import connect_hub.MemberManager;
+import connect_hub.NotificationFactory;
 import connect_hub.Post;
 import connect_hub.PostManager;
 import connect_hub.RemoveFromFriends;
@@ -56,7 +57,7 @@ private GroupManager gManager;
     private GetMemberRole memberRole; 
     private int postCounter;
   // private Member member;
-   
+   NotificationFactory nf;
 
     public SearchResultsFrame(UserManager userManager, int userId, String username, GroupManager gManager,int postCounter) {
         this.userManager = userManager; // Initialize UserManager
@@ -137,6 +138,8 @@ private GroupManager gManager;
                     }
             else{
                  memberManager.leaveGroup(currentGroup, userId);
+                 //
+                 
                  viewButton.setEnabled(false);
                  leaveButton.setEnabled(false);
                  leaveButton.setText("Left group");

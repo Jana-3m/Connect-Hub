@@ -9,13 +9,19 @@ import connect_hub.AcceptRequest;
 import connect_hub.DeclineRequest;
 import connect_hub.GetRequests;
 import connect_hub.GetUsersList;
+import connect_hub.Group;
+
+import connect_hub.GroupManager;
+import connect_hub.GroupPostNotification;
 import connect_hub.Notification;
+import connect_hub.NotificationFactory;
 import connect_hub.NotificationManager;
 import connect_hub.User;
 import connect_hub.UserManager;
 import java.util.ArrayList;
 import javax.swing.DefaultListModel;
 import javax.swing.JOptionPane;
+import static javax.swing.UIManager.getInt;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -33,16 +39,20 @@ public class Notifications extends javax.swing.JFrame {
     static ArrayList<Notification> notf = new ArrayList<>();
     static NotificationManager nm = new NotificationManager(notf);
     static int notfCounter= 1;
-
+    GroupManager gm=new GroupManager(u);
+    ArrayList<Group> group=new ArrayList<>();
     /**
      * Creates new form Notifications
      */
-    public Notifications(int userId,ArrayList<User> users,UserManager u) {
+    public Notifications(int userId,ArrayList<User> users,UserManager u,ArrayList<Group> group,GroupManager gm) {
         initComponents();
         this.userId=userId;
         this.users=users;
         this.u=u;
+        this.group=group;
+        this.gm=gm;
         users=u.loadUsersList();
+        group=gm.getGroupsList();
         this.allNotf=nm.readNotifications();
         System.out.println(""+allNotf.size());
         System.out.println(""+notf);
@@ -56,16 +66,42 @@ public class Notifications extends javax.swing.JFrame {
         for (Notification n : allNotf) {
             int id = n.getUser1();
             if (n.getType().equals("FriendRequest")&(!n.getSeen()) & n.getUser2() == userId)
-            {
+            {System.out.println("Loading notification of type: " + n.getType());
                 displayed.add(n);
                 String username=users.get(id-1).getUsername();
+              
                 jlist1.addElement(username+" has sent you a friend request!");
-            }
+                nm.saveNotification();
+            }else if
+                    (n.getType().equals("GroupPost")&(!n.getSeen()) & n.getUser2() == userId)
+            {System.out.println("Loading notification of type: " + n.getType());
+                
+                displayed.add(n);
+               
+                String username=users.get(id-1).getUsername();
+                int groupid = ((GroupPostNotification) n).getGroupID();
+                String groupname=group.get(groupid).getName();
+                System.out.println(groupid);
+                System.out.println(groupname);
+                jlist1.addElement(username+" added post in group"+groupname);
+                nm.saveNotification();
         }
+            
+            //else if  (n.getType().equals("GroupAddition")&(!n.getSeen()) & n.getUser2() == userId){
+       // displayed.add(n);
+       // System.out.println("Loading notification of type: " + n.getType());
+       // String username=users.get(id-1).getUsername();
+       // int groupid2 = ((GroupPostNotification) n).getGroupID();
+        //  String groupname2=group.get(id-1).getName();
+                //System.out.println(groupid);
+          //      //System.out.println(groupname);
+           //     jlist1.addElement(username+" request to join group  accepted  in group");
+      //  nm.saveNotification();
+      //  }
         jList1.setModel(jlist1);
     }
     
-
+}
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -146,7 +182,7 @@ public class Notifications extends javax.swing.JFrame {
         DefaultListModel<String> listModel = (DefaultListModel<String>) jList1.getModel();
             listModel.remove(selectedIndex);
 
-            // Optionally, you could refresh the whole model if necessary
+         
             jList1.setModel(listModel);
             nm.saveNotification();
 
@@ -184,7 +220,10 @@ public class Notifications extends javax.swing.JFrame {
             public void run() {
                 ArrayList<User> users = new GetUsersList().loadUsersList(); // Load users
                 UserManager userManager = new UserManager(users); // Create UserManager
-                new Notifications(userId, users, u).setVisible(true);
+               ArrayList<Group> group=new ArrayList<>();
+                GroupManager gm=new GroupManager(u);
+    
+                new Notifications(userId, users, u,group,gm).setVisible(true);
             }
         });
     }

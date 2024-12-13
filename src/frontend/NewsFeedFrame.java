@@ -636,8 +636,8 @@ new GroupCreationFrame(users,userId);
     }//GEN-LAST:event_CreateGroupActionPerformed
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
-        // TODO add your handling code here:
-        Notifications n = new Notifications(userId,users);
+//int userId,ArrayList<User> users,UserManager u        // TODO add your handling code here:
+        Notifications n = new Notifications(userId,users,userManager,groups,gpManager);
         n.setVisible(true);
     }//GEN-LAST:event_jButton2ActionPerformed
 

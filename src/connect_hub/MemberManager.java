@@ -59,6 +59,14 @@ public class MemberManager {
         }
         if (memberToRemove != null) {
             group.getMembers().remove(memberToRemove); // Removes the member from the group
+          // int groupid=group.getGroupId();
+         //   ArrayList<Integer> membersID=groupManager.getAllMemberIdsByGroupId(groupid);
+             //    for(int user2: membersID)
+              //   {if(user2 != userId){
+                     
+              //   NotificationFactory.createNotification("Groupremoval", 3, userId, user2, groupid);
+               //  }
+               //  }
             System.out.println("Member with ID " + userId + " removed from the group.");
         } else {
             System.out.println("Error: Member not found in the group.");
