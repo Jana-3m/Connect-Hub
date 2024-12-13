@@ -10,6 +10,7 @@ import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
+import javax.swing.JOptionPane;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -53,34 +54,43 @@ Group g;
             System.out.println("Error saving groups to file.");
         }
     }
+public void loadGroupsFromFile() {
+    ObjectMapper mapper = new ObjectMapper();
+    mapper.registerModule(new JavaTimeModule());
+    File file = new File("groups.json");
 
-    public void loadGroupsFromFile() {
-        
-        ObjectMapper mapper = new ObjectMapper();
-        mapper.registerModule(new JavaTimeModule());
-        File file = new File("groups.json");
-        try {
-            if (file.exists() && file.length() > 0) {
-                
-               // System.out.println("awel group(befor load)"+groups.get(0));   ////
-                
-                groups = mapper.readValue(file, mapper.getTypeFactory().constructCollectionType(ArrayList.class, Group.class));
-                System.out.println("Groups loaded successfully.(after the load)");    
-                
-             System.out.println("awel group(after load)"+groups.get(0));    ///
-             
-                Group.setCount(groups.get(groups.size() - 1).getGroupId());  //set count to last id in list
+    try {
+        if (file.exists() && file.length() > 0) {
+            // Reading groups from the JSON file
+            groups = mapper.readValue(file, mapper.getTypeFactory().constructCollectionType(ArrayList.class, Group.class));
+            
+            // Debugging output
+            //System.out.println("Groups loaded successfully. Number of groups loaded: " + groups.size());
+            
+            // Only set the count if the list is not empty
+            if (!groups.isEmpty()) {
+                Group.setCount(groups.get(groups.size() - 1).getGroupId());  // Set count to last id in the list
             } else {
-                groups = new ArrayList<>();
-                Group.setCount(0);
-                System.out.println("No groups found in the file.");
+                Group.setCount(0); // If no groups are loaded, reset count to 0
             }
-        } catch (IOException e) {
-            e.printStackTrace();
+        } else {
             groups = new ArrayList<>();
-            System.out.println("Error loading groups from file.");
+            Group.setCount(0);
+            System.out.println("No groups found in the file.");
         }
+    } catch (IOException e) {
+        e.printStackTrace();
+        groups = new ArrayList<>();
+        Group.setCount(0);
+        System.out.println("Error loading groups from file.");
     }
+
+    // Debugging output in case of no groups loaded
+    if (groups.isEmpty()) {
+        System.out.println("Groups list is empty after loading.");
+    }
+}
+
 
     public JSONArray getGroupsAsJsonArray() {
         JSONArray groupsArray = new JSONArray();
@@ -111,7 +121,7 @@ Group g;
    
     return memberIds;
     
-    }
+
    /* public void savePostsToFile(ArrayList<Post> allposts) {
     String fileName = "groupPosts.json";
     JSONArray postArray = new JSONArray();

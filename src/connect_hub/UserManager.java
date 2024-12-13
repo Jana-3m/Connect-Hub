@@ -74,6 +74,7 @@ public class UserManager {
      
  public User getUserById(int userId) {
         
+     //System.out.println(users);
      return users.get(userId-1);
            
       }    
