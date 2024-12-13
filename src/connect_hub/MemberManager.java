@@ -25,11 +25,14 @@ public class MemberManager {
    private ArrayList<Group> groups;
     private Map<Integer, ArrayList<Integer>> usersWhoLeftGroups;
     // Constructor accepts GroupManager instance for group-related operations
+   
     public MemberManager(GroupManager groupManager,JFrame frame) {
         this.groupManager = groupManager;
         groupManager.loadGroupsFromFile();
         groups=groupManager.getGroupsList();
+
         this.usersWhoLeftGroups = new HashMap<>();
+
         if(frame instanceof SearchResultsFrame)
         this.frame=(SearchResultsFrame)frame;
         else  if(frame instanceof GroupFrame)
@@ -49,7 +52,7 @@ public class MemberManager {
     }
 
     // Removes a member by user ID
-    public void removeMemberFromGroup(Group group, int userId) {  //use name instead
+    public ArrayList<Group> removeMemberFromGroup(Group group, int userId) {  //use name instead
         Member memberToRemove = null;
         for (Member member : group.getMembers()) {
             if (member.getUser().getUserId() == userId) {
@@ -58,18 +61,21 @@ public class MemberManager {
             }
         }
         if (memberToRemove != null) {
-            group.getMembers().remove(memberToRemove); // Removes the member from the group
-          // int groupid=group.getGroupId();
-         //   ArrayList<Integer> membersID=groupManager.getAllMemberIdsByGroupId(groupid);
-             //    for(int user2: membersID)
-              //   {if(user2 != userId){
-                     
-              //   NotificationFactory.createNotification("Groupremoval", 3, userId, user2, groupid);
-               //  }
-               //  }
-            System.out.println("Member with ID " + userId + " removed from the group.");
+
+          //  group.getMembers().remove(memberToRemove); // Removes the member from the group
+         ArrayList<Member> members= groups.get(group.getGroupId()-1).getMembers();
+          boolean found=members.remove(memberToRemove);  //found the object to be removed or not?
+          groups.get(group.getGroupId()-1).setMembers(members);
+            System.out.println("members number b3d el remove "+members.size()+"found:" + found);
+           System.out.println( groups.get(group.getGroupId()-1).getMembers().size());
+          System.out.println("id el removed: "+memberToRemove.getUser().getUserId());
+           
+             JOptionPane.showMessageDialog(frame, "Member is removed from this group");
+             return groups;
+
         } else {
             System.out.println("Error: Member not found in the group.");
+            return null;
         }
     }
 
@@ -77,7 +83,13 @@ public class MemberManager {
     public void promoteToAdmin(Group group, int userId) {
         for (Member member : group.getMembers()) {
             if (member.getUser().getUserId() == userId) {
-                member.setRole("Admin");
+                //member.setRole("Admin");
+               Member newAdmin= groups.get(group.getGroupId()-1).getMembers().get(userId-1);
+               newAdmin.setRole("Admin");
+              groups.get(group.getGroupId()-1).getMembers().get(userId-1).setRole("Admin");
+            String role=groups.get(group.getGroupId()-1).getMembers().get(userId-1).getRole();
+                 //System.out.println("el mfrood el role ely mt5azen "+role);
+                 groupManager.saveGroupsToFile(groups);
                 System.out.println("Member " + member.getUser().getUsername() + " is promoted to Admin.");
                 return;
             }
@@ -109,7 +121,8 @@ public class MemberManager {
     public void demoteToMember(Group group, int userId) {
         for (Member member : group.getMembers()) {
             if (member.getUser().getUserId() == userId) {
-                member.setRole("Member");
+                groups.get(group.getGroupId()-1).getMembers().get(userId-1).setRole("Member");
+                groupManager.saveGroupsToFile(groups);
                 System.out.println("Admin " + member.getUser().getUsername() + " demoted to Member.");
                 return;
             }
@@ -128,7 +141,20 @@ public class MemberManager {
         }
 
         if (leavingMember != null) {
-            group.getMembers().remove(leavingMember);
+
+            leavingMember.setRole("Left");
+            //ArrayList<Member> m=groups.get(group.getGroupId()-1).getMembers();
+            //m.remove(leavingMember);
+            System.out.println("leavimg member: "+leavingMember.getUser().getUsername());
+            
+           ArrayList<Member> members=groups.get(group.getGroupId()-1).getMembers(); 
+         members.remove(userId-1);      //remove the member from the list ?><
+          
+           groups.get(group.getGroupId()-1).setMembers(members);  //set the new members list
+          
+           System.out.println("members number b3d leave "+members.size());
+           System.out.println( groups.get(group.getGroupId()-1).getMembers().size());
+                  
             groupManager.saveGroupsToFile(groups);
 
             // Add the user ID to the list of users who left the group

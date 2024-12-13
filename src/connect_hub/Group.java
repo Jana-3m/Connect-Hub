@@ -95,7 +95,13 @@ public class Group {
     {
      this.posts=posts;
     }
-
+public void setMembers(ArrayList<Member> members)
+{
+    this.members=members;
+ 
+}
+    
+ 
     public ArrayList<Member> getMembers() {
         return members;
     }
@@ -116,4 +122,39 @@ public class Group {
 
         return groupJson;
     }
+    
+        @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Group Name: ").append(name).append("\n");
+        sb.append("Description: ").append(description).append("\n");
+        sb.append("Group Picture: ").append(groupPicture).append("\n");
+        sb.append("Group ID: ").append(groupId).append("\n");
+        
+        // Printing members
+        sb.append("Members:\n");
+        for (Member member : members) {
+            sb.append("  - ").append(member.getUser().getUsername())
+              .append(" (Role: ").append(member.getRole()).append(")\n");
+        }
+        
+        // Printing posts
+        sb.append("Posts:\n");
+        for (Post post : posts) {
+            sb.append("  - Content: ").append(post.getContent().getContent())
+              .append(" (Posted by user ID: ").append(post.getContent().getAuthorId()).append(")\n");
+            sb.append("    Image: ").append(post.getContent().getImage()).append("\n");
+            //sb.append("    Time: ").append(Arrays.toString(post.getContent().getTimeStamp())).append("\n");
+        }
+
+        return sb.toString();
+    }
+    
+    
+    
+    
+    
+    
+    
+    
 }

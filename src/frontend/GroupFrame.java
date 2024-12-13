@@ -139,7 +139,7 @@ public class GroupFrame extends javax.swing.JFrame {
         promote.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                
+                groupManager.loadGroupsFromFile();
             MembersEdit m=new MembersEdit(group,userId,groupManager,userManager.loadUsersList(),groupManager.getGroupsList(),userManager);
 
             } });         
