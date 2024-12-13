@@ -24,6 +24,7 @@ public class NotificationManager {
     public Notification n;
 
     public NotificationManager(ArrayList<Notification> notification) {
+        
         this.notification = notification;
     }
 
