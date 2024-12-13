@@ -4,6 +4,11 @@
  */
 package connect_hub;
 
+import frontend.GroupFrame;
+import frontend.SearchResultsFrame;
+import java.util.ArrayList;
+import javax.swing.JFrame;
+import javax.swing.JOptionPane;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -12,23 +17,32 @@ import org.json.JSONObject;
  * @author Kimo Store
  */
 public class GroupRequestsManager {
-    private GroupsManager groupManager;
+    private GroupManager groupManager;
     private GetMemberRole memberStatusChecker;
     private UserManager userManager;
+    private JFrame frame;
+    private ArrayList<Group> groups;
 
-    public GroupRequestsManager(GroupsManager groupManager, GetMemberRole memberStatusChecker, UserManager userManager) {
+    public GroupRequestsManager(GroupManager groupManager, GetMemberRole memberStatusChecker, UserManager userManager,JFrame frame) {
         this.groupManager = groupManager;
+        groupManager.loadGroupsFromFile();
+        groups=groupManager.getGroupsList();
         this.memberStatusChecker = memberStatusChecker;
         this.userManager = userManager;
+       if(frame instanceof SearchResultsFrame)
+        this.frame=(SearchResultsFrame)frame;
+        else  if(frame instanceof GroupFrame)
+            this.frame=(GroupFrame) frame;
     }
 
-    public void sendJoinRequest(int userId, String groupName) {
+    public void sendJoinRequest(int userId, String groupName) 
+    {
         JSONArray requests = JsonFileManager.readJsonFile("groupJoinRequests.json");
-
         for (int i = 0; i < requests.length(); i++) {
             JSONObject request = requests.getJSONObject(i);
             if (request.getInt("userId") == userId && request.getString("groupName").equalsIgnoreCase(groupName)) {
-                System.out.println("Error: Request already exists for this group.");
+                JOptionPane.showMessageDialog(frame,"Request already exists for this group.","Error",JOptionPane.ERROR_MESSAGE);
+               // System.out.println("Error: Request already exists for this group.");
                 return;
             }
         }
@@ -40,9 +54,11 @@ public class GroupRequestsManager {
 
         requests.put(newRequest);
         JsonFileManager.writeJsonFile("groupJoinRequests.json", requests);
-        System.out.println("Join request sent for group: " + groupName);
+        JOptionPane.showMessageDialog(frame, "Join Request sent for group: "+groupName);
+        //System.out.println("Join request sent for group: " + groupName);
     }
 
+    
     public void cancelJoinRequest(int userId, String groupName) {
         JSONArray requests = JsonFileManager.readJsonFile("groupJoinRequests.json");
         boolean found = false;
@@ -79,12 +95,13 @@ public class GroupRequestsManager {
                 requests.remove(i);
                 found = true;
 
-                Groups group = groupManager.getGroupByName(groupName);
+                Group group = groupManager.getGroupByName(groupName);
                 if (group != null) {
                     User user = userManager.getUserById(userId);
                     if (user != null) {
                         Member newMember = new Member(user, "Member");
                         group.getMembers().add(newMember);
+                        groupManager.saveGroupsToFile(groups);
                         System.out.println("Join request approved and user added to the group.");
                     } else {
                         System.out.println("Error: User not found.");
@@ -99,7 +116,8 @@ public class GroupRequestsManager {
         if (found) {
             JsonFileManager.writeJsonFile("groupJoinRequests.json", requests);
         } else {
-            System.out.println("Error: No such join request found.");
+            JOptionPane.showMessageDialog(frame, "Request already accepted!","Error",JOptionPane.ERROR_MESSAGE);
+           // System.out.println("Error: No such join request found.");
         }
     }
 
@@ -141,9 +159,12 @@ public class GroupRequestsManager {
     }
     return groupRequests;
 }
+    
+    
+    
 
     private boolean hasAdminPrivileges(int userId, String groupName) {
-        Groups group = groupManager.getGroupByName(groupName);
+        Group group = groupManager.getGroupByName(groupName);
         if (group != null) {
             String status = memberStatusChecker.getStatus(group, userId);
             return "Admin".equals(status) || "Primary Admin".equals(status);

@@ -25,9 +25,9 @@ static JSONArray friendsArray;
         UserMainFrame u =new UserMainFrame();
       u.setVisible(true);
       
-      GetFriendsList g=new GetFriendsList();
-      friendsArray=g.getFriends(1);
-        System.out.println(g.getFriends(1));
+     // GetFriendsList g=new GetFriendsList();
+      //friendsArray=g.getFriends(1);
+        //System.out.println(g.getFriends(1));
     }
 }   
       
