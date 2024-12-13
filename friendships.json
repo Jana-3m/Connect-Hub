@@ -1,5 +1,17 @@
-[{
-    "user2Id": 2,
-    "user1Id": 1,
-    "timestamp": "2024-12-09"
-}]
+[
+    {
+        "user2Id": 2,
+        "user1Id": 1,
+        "timestamp": "2024-12-09"
+    },
+    {
+        "user2Id": 3,
+        "user1Id": 6,
+        "timestamp": "2024-12-13"
+    },
+    {
+        "user2Id": 1,
+        "user1Id": 9,
+        "timestamp": "2024-12-13"
+    }
+]

@@ -20,7 +20,7 @@ import org.json.JSONObject;
 public class GroupManager {
     private ArrayList<Group> groups;
     private UserManager userManager;
-
+Group g;
     public GroupManager(UserManager userManager) {
         this.groups = new ArrayList<>();
         this.userManager = userManager;
@@ -95,7 +95,23 @@ public class GroupManager {
         loadGroupsFromFile();
         return groups;
     }
+    public ArrayList<Integer> getAllMemberIdsByGroupId(int groupId){
+   ArrayList<Integer> memberIds=new ArrayList<>()  ;
+        for(int i=0;i<groups.size();i++){
+    g=groups.get(i);
+    if (g.getGroupId()== groupId)
+    {
+        for(Member member: g.getMembers())
+        {
+            memberIds.add(member.getUser().getUserId());
+        }
+    }
+   
+    }
+   
+    return memberIds;
     
+    }
    /* public void savePostsToFile(ArrayList<Post> allposts) {
     String fileName = "groupPosts.json";
     JSONArray postArray = new JSONArray();

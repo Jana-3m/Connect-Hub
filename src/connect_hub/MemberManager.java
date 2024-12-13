@@ -61,6 +61,7 @@ public class MemberManager {
             }
         }
         if (memberToRemove != null) {
+
           //  group.getMembers().remove(memberToRemove); // Removes the member from the group
          ArrayList<Member> members= groups.get(group.getGroupId()-1).getMembers();
           boolean found=members.remove(memberToRemove);  //found the object to be removed or not?
@@ -71,6 +72,7 @@ public class MemberManager {
            
              JOptionPane.showMessageDialog(frame, "Member is removed from this group");
              return groups;
+
         } else {
             System.out.println("Error: Member not found in the group.");
             return null;
