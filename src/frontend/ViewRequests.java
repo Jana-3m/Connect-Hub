@@ -41,8 +41,10 @@ public class ViewRequests extends javax.swing.JFrame {
     private GroupRequestsManager requestManager;
     private GetMemberRole memberRole;
     private int adminId;
+    int postCounter;
+     private  Group g;
      
-    public ViewRequests(JSONArray joinRequests,Group group,int adminId,GroupManager groupManager,ArrayList<User> users) {
+    public ViewRequests(JSONArray joinRequests,Group group,int adminId,GroupManager groupManager,ArrayList<User> users,int postCounter) {
         this.joinRequests= joinRequests;
          this.users=users;
          userManager=new UserManager(users);
@@ -53,6 +55,8 @@ public class ViewRequests extends javax.swing.JFrame {
       memberRole=new GetMemberRole();
      requestManager=new GroupRequestsManager(groupManager,memberRole,userManager,this);
      this.adminId=adminId;
+      this.postCounter=postCounter;
+      g=group;
       
         initComponents();
         
@@ -87,10 +91,13 @@ public class ViewRequests extends javax.swing.JFrame {
           JButton denyButton = new JButton("Deny");
         acceptButton.setEnabled(true);   
         denyButton.setEnabled(true);  
+       
                     acceptButton.addActionListener(new ActionListener() {
                         @Override
                         public void actionPerformed(ActionEvent e) {
            requestManager.approveJoinRequest(adminId, userId,group.getName() );
+            groupManager.loadGroupsFromFile();
+         g=groupManager.getGroupByName(group.getName());   //group after updates
            acceptButton.setEnabled(false);
            denyButton.setEnabled(false);
             acceptButton.setText("Request Accepted");
@@ -173,6 +180,8 @@ public class ViewRequests extends javax.swing.JFrame {
     private void BackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BackActionPerformed
         // TODO add your handling code here:
         dispose();
+      //new GroupFrame(g,adminId,postCounter,memberManager);
+      
     }//GEN-LAST:event_BackActionPerformed
 
     /**

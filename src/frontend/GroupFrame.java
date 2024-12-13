@@ -62,6 +62,7 @@ public class GroupFrame extends javax.swing.JFrame {
     private GetMemberRole memberRole;
     private ArrayList<Group> groups;
     private int groupId;
+    Group g;
     
     public GroupFrame(Group group,int userId,int postCounter,MemberManager memberManager) {
        
@@ -114,20 +115,42 @@ public class GroupFrame extends javax.swing.JFrame {
         acceptJoin.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-            ViewRequests view=new ViewRequests(joinRequests,group,userId,groupManager,userManager.loadUsersList());
-
+            ViewRequests view=new ViewRequests(joinRequests,group,userId,groupManager,userManager.loadUsersList(), postCounter);
+          
+            group=groupManager.getGroupByName(group.getName());  //updating group variable
+          // dispose();
             } }); 
   JButton promote= new JButton("Manage Members");     
         promote.setBounds(495, 85, 139, 27);
         add(promote);
+        groupManager.loadGroupsFromFile();
+        //Group g=groupManager.getGroupByName(group.getName());
+        
         promote.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                groupManager.loadGroupsFromFile();
-            MembersEdit m=new MembersEdit(group,userId,groupManager,userManager.loadUsersList(),groupManager.getGroupsList(),userManager);
+                //groupManager.loadGroupsFromFile();
+                groups=groupManager.getGroupsList();
+                g=groupManager.getGroupByName(group.getName());
+                group=g;
+            MembersEdit m=new MembersEdit(g,userId,groupManager,userManager.loadUsersList(),groupManager.getGroupsList(),userManager);
 
-            } });         
+            } });  
+        
+      if(memberManager.getMemberById(userId, group).getRole().equals("Primary Admin"))  
+      {
+         JButton delete= new JButton("Delete Group");     
+        delete.setBounds(10, 360, 139, 27);
+        add(delete); 
+         delete.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+            deleteGroup(group.getGroupId());
+            dispose();       
+            } }); 
        
+      }
+    
     }
    
     
@@ -172,6 +195,25 @@ public class GroupFrame extends javax.swing.JFrame {
     scrollPane.repaint();   
       }
     
+    public void deleteGroup(int groupId) {
+        // Find and remove the group
+        Group groupToRemove = null;
+        for (Group group : groups) {
+            if (group.getGroupId() == groupId) {
+                groupToRemove = group;
+                break;
+            }
+        }
+
+        if (groupToRemove != null) {
+            groups.remove(groupToRemove); // Remove the group
+            groupManager.saveGroupsToFile(groups); // Save updated groups to file
+            JOptionPane.showMessageDialog(this,"Group is deleted successfully");
+           // System.out.println("Group with ID " + groupId + " deleted successfully.");
+        } else {
+            System.out.println("Group with ID " + groupId + " not found.");
+        }
+    } 
     
   
     /**
@@ -360,13 +402,14 @@ public class GroupFrame extends javax.swing.JFrame {
 
     private void LeaveActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_LeaveActionPerformed
         // TODO add your handling code here:
+        Member m=memberManager.getMemberById(userId, group);
         if(memberManager.getMemberById(userId, group).getRole().equals("Primary Admin")) //checking if member is a primary admin
         { 
           JOptionPane.showMessageDialog(this, "You must select another Primary Admin first!","Error",JOptionPane.ERROR_MESSAGE);
         }
         else
         {
-            memberManager.leaveGroup(group, userId);
+            memberManager.leaveGroup(group, userId,group.getMembers().indexOf(m));
             dispose();  //after leaving you shouldn't be able to view group again
         }
         

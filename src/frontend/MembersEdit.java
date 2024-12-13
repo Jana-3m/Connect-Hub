@@ -70,7 +70,8 @@ membersPanel.removeAll();
 
         for(int i=0; i<members.size() ; i++)
         {
-        Member member=memberManager.getMemberById(adminId, group);
+        Member member=memberManager.getMemberById(adminId, group);  //current user
+       // Member m=memberManager.getMemberById(adminId, group);
           JPanel panel = new JPanel();
          panel.setLayout(new FlowLayout(FlowLayout.LEFT)); 
          String name=members.get(i).getUser().getUsername();
@@ -79,7 +80,8 @@ membersPanel.removeAll();
          panel.add(userLabel);
          
          
-          int memberId=members.get(i).getUser().getUserId();   
+          int memberId=members.get(i).getUser().getUserId();   //id of the selected member in list
+          Member m=memberManager.getMemberById(memberId, group);
           String memberRole=members.get(i).getRole();
           
           if(member.getRole().equals("Admin") && memberRole.equals("Admin"))
@@ -97,8 +99,10 @@ membersPanel.removeAll();
             removeButton.addActionListener(new ActionListener() {
                         @Override
                         public void actionPerformed(ActionEvent e) {
-         ArrayList<Group>g= memberManager.removeMemberFromGroup(group, memberId);
+         ArrayList<Group>g= memberManager.removeMemberFromGroup(group, memberId,members.indexOf(m));
+        
            groupManager.saveGroupsToFile(g);
+           groupManager.loadGroupsFromFile();
            removeButton.setEnabled(false);
            
            
@@ -130,19 +134,19 @@ membersPanel.removeAll();
                         public void actionPerformed(ActionEvent e) {
                             if(memberRole.equals("Member"))   //if a normal memebr is promoted
                            {
-             memberManager.promoteToAdmin(group,memberId ); 
+             memberManager.promoteToAdmin(group,memberId ,members.indexOf(m)); 
              
              //groupManager.saveGroupsToFile(groups);         //SAVE
              promoteButton.setEnabled(false);
-            
-           //demoteButton.setEnabled(false);
-           
+            groupManager.loadGroupsFromFile();
+           demoteButton.setEnabled(false);
           promoteButton.setText("Member promoted to Admin");
+          //dispose();
                             }
             else  if(memberRole.equals("Admin"))               //if the selected is an Admin
           {
-              memberManager.promoteToPrimaryAdmin(group, memberId);
-               groupManager.saveGroupsToFile(groups);     //SAVE
+              memberManager.promoteToPrimaryAdmin(group, memberId,members.indexOf(m));
+              
           promoteButton.setEnabled(false);
           demoteButton.setEnabled(false);
           promoteButton.setText("Admin promoted to Primary Admin"); 
@@ -160,7 +164,8 @@ membersPanel.removeAll();
                         public void actionPerformed(ActionEvent e) {
              if(memberRole.equals("Admin"))
             { 
-           memberManager.demoteToMember(group, memberId);     
+           memberManager.demoteToMember(group, memberId,members.indexOf(m));   
+           groupManager.loadGroupsFromFile();
            promoteButton.setEnabled(false);
            demoteButton.setEnabled(false); 
             }
@@ -209,13 +214,17 @@ membersPanel.removeAll();
         membersPanel.setLayout(membersPanelLayout);
         membersPanelLayout.setHorizontalGroup(
             membersPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(membersPanelLayout.createSequentialGroup()
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, membersPanelLayout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(memberScroll, javax.swing.GroupLayout.DEFAULT_SIZE, 286, Short.MAX_VALUE))
+                .addComponent(memberScroll, javax.swing.GroupLayout.DEFAULT_SIZE, 286, Short.MAX_VALUE)
+                .addContainerGap())
         );
         membersPanelLayout.setVerticalGroup(
             membersPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(memberScroll, javax.swing.GroupLayout.DEFAULT_SIZE, 219, Short.MAX_VALUE)
+            .addGroup(membersPanelLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(memberScroll, javax.swing.GroupLayout.DEFAULT_SIZE, 219, Short.MAX_VALUE)
+                .addGap(21, 21, 21))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -223,32 +232,26 @@ membersPanel.removeAll();
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                        .addGap(37, 37, 37)
-                        .addComponent(membersPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(Back))
-                    .addGroup(layout.createSequentialGroup()
-                        .addContainerGap()
-                        .addComponent(titleLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 116, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(0, 0, Short.MAX_VALUE)))
-                .addContainerGap())
+                .addGap(37, 37, 37)
+                .addComponent(membersPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(84, Short.MAX_VALUE))
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(titleLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 116, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(Back))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(titleLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createSequentialGroup()
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(Back)
-                        .addContainerGap())
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(18, 18, 18)
-                        .addComponent(membersPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addContainerGap(23, Short.MAX_VALUE))))
+                        .addContainerGap()
+                        .addComponent(titleLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(Back))
+                .addGap(18, 18, 18)
+                .addComponent(membersPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
         pack();

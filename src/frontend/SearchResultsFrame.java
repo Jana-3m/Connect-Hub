@@ -128,6 +128,7 @@ private GroupManager gManager;
          JButton leaveButton = new JButton("Leave Group"); 
          JButton viewButton = new JButton("View Group"); 
          String role=memberManager.getMemberById(userId, currentGroup).getRole();
+         ArrayList<Member> members=results.get(i).getMembers();
            leaveButton.addActionListener(new ActionListener() {
                 @Override
                 public void actionPerformed(ActionEvent e) {
@@ -136,7 +137,7 @@ private GroupManager gManager;
           JOptionPane.showMessageDialog(SearchResultsFrame.this, "You must select another Primary Admin first!","Error",JOptionPane.ERROR_MESSAGE);
                     }
             else{
-                 memberManager.leaveGroup(currentGroup, userId);
+                 memberManager.leaveGroup(currentGroup, userId,members.indexOf(member));
                  viewButton.setEnabled(false);
                  leaveButton.setEnabled(false);
                  leaveButton.setText("Left group");
