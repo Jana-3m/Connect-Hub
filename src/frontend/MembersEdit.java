@@ -48,7 +48,8 @@ public class MembersEdit extends javax.swing.JFrame {
    
    
     public MembersEdit(Group currentGroup, int adminId, GroupManager groupManager,ArrayList<User> users,ArrayList<Group> groups,UserManager userManager) {
-         this.group=currentGroup;
+         setVisible(true);
+        this.group=currentGroup;
        this.adminId=adminId;      //may be primary or admin
         this.groupManager=groupManager;
         groupManager.loadGroupsFromFile();
@@ -289,7 +290,7 @@ membersPanel.removeAll();
         /* Create and display the form */
         java.awt.EventQueue.invokeLater(new Runnable() {
             public void run() {
-                new MembersEdit().setVisible(true);
+              //  new MembersEdit().setVisible(true);
             }
         });
     }

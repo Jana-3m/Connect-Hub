@@ -47,6 +47,9 @@ public class NotificationManager {
                     GroupPostNotification post = (GroupPostNotification) n;
                     j.put("groupID", post.getGroupID());
                     j.put("postID", post.postID);
+                }else if(n instanceof GroupRoleNotification){
+                    GroupRoleNotification role=(GroupRoleNotification) n;
+                    j.put("groupID", role.getGroupID());
                 }
                 jsonArray.put(j);
                 Files.write(Paths.get(fileName), jsonArray.toString().getBytes());
@@ -81,7 +84,16 @@ public class NotificationManager {
                     int postID = Json.getInt("postID");
                     //nt notificationID, String type, int user1, int user2,int groupID,String postID)
                     n = new GroupPostNotification(notificationID, "GroupPost", user1, user2, groupID, postID);
-                } else {
+                }else if("GroupRole".equals(type)){
+                   
+                 int groupID = Json.getInt("groupID");   
+                 n = new GroupRoleNotification(notificationID, "GroupRole", user1, user2, groupID);   
+                    
+                    
+                    
+                }
+               
+                else {
                     //int notificationID, String type, int user1, int user2
                     n = new Notification(notificationID, "FriendRequest", user1, user2);
                 }

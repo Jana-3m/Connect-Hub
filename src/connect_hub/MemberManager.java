@@ -90,6 +90,23 @@ public class MemberManager {
             String role=groups.get(group.getGroupId()-1).getMembers().get(userId-1).getRole();
                  //System.out.println("el mfrood el role ely mt5azen "+role);
                  groupManager.saveGroupsToFile(groups);
+                 
+                 
+                 
+        int groupID=group.getGroupId();
+        System.out.println(groupID);
+      String groupName = group.getName();
+      ArrayList<Integer> memberIds=groupManager.getAllMemberIdsByGroupId(groupID);
+      for (int user2:memberIds){
+         // if(user2!= userId){
+              System.out.println(groupName);
+              String notificationId = String.valueOf(Integer.parseInt("4"));
+
+      NotificationFactory.createNotification("GroupRole",notificationId,userId, user2, groupID);
+         // notfCounter++;
+        //  }
+      }
+        
                 System.out.println("Member " + member.getUser().getUsername() + " is promoted to Admin.");
                 return;
             }
@@ -110,6 +127,7 @@ public class MemberManager {
         for (Member member : group.getMembers()) {
             if (member.getUser().getUserId() == userId) {
                 member.setRole("Primary Admin");
+                
                 System.out.println("Member " + member.getUser().getUsername() + " is promoted to Primary Admin.");
                 return;
             }

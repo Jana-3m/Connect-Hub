@@ -133,12 +133,12 @@ static int notfCounter=1;
                     } else {
                         System.out.println("Error: User not found.");
                     }
-                } else {
-                    System.out.println("Error: Group not found.");
-                }
+                // else {
+                 //   System.out.println("Error: Group not found.");
+               // }
                 break;
             }
-        }
+        
 
         if (found) {
             JsonFileManager.writeJsonFile("groupJoinRequests.json", requests);

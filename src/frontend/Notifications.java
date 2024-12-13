@@ -18,7 +18,7 @@ import connect_hub.MemberManager;
 
 import connect_hub.GroupManager;
 import connect_hub.GroupPostNotification;
-
+import connect_hub.GroupRoleNotification;
 import connect_hub.Notification;
 import connect_hub.NotificationFactory;
 import connect_hub.NotificationManager;
@@ -112,6 +112,17 @@ public class Notifications extends javax.swing.JFrame {
                 System.out.println(groupname);
                 jlist1.addElement(username+" added post in group"+groupname);
                 nm.saveNotification();
+        }else if((n.getType().equals("GroupRole")&(!n.getSeen()) & n.getUser2() == userId)){
+            System.out.println("Loading notification of type: " + n.getType());
+        displayed.add(n);
+        String username=users.get(id-1).getUsername();
+                int groupid = ((GroupRoleNotification) n).getGroupID();
+                String groupname=(group.get(groupid-1).getName());
+                System.out.println(groupid);
+                System.out.println(groupname);
+                jlist1.addElement(username+" promoted to admin in group ");
+                nm.saveNotification();
+    
         }
             }
         }
@@ -140,9 +151,9 @@ public class Notifications extends javax.swing.JFrame {
            //     jlist1.addElement(username+" request to join group  accepted  in group");
       //  nm.saveNotification();
       //  }
-        jList1.setModel(jlist1);
+        
     }
-    
+    jList1.setModel(jlist1);
 }
 
     /**
