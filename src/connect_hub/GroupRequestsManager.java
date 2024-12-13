@@ -22,8 +22,14 @@ public class GroupRequestsManager {
     private UserManager userManager;
     private JFrame frame;
     private ArrayList<Group> groups;
+    static ArrayList<Notification> allNotf = new ArrayList<>();
+    static ArrayList<Notification> notf = new ArrayList<>();
+    static NotificationManager nm = new NotificationManager(notf);
+    static int notfCounter= 1;
 
     public GroupRequestsManager(GroupManager groupManager, GetMemberRole memberStatusChecker, UserManager userManager,JFrame frame) {
+        this.allNotf=nm.readNotifications();
+        notfCounter=allNotf.size();
         this.groupManager = groupManager;
         groupManager.loadGroupsFromFile();
         groups=groupManager.getGroupsList();
@@ -103,6 +109,8 @@ public class GroupRequestsManager {
                         group.getMembers().add(newMember);
                         groupManager.saveGroupsToFile(groups);
                         JOptionPane.showMessageDialog(frame,"Join request approved and user added to the group.");
+                        NotificationFactory.createNotification("GroupActivity",notfCounter,adminId , user.getUserId(), group.getGroupId());
+                        nm.saveNotification();
                     } else {
                         System.out.println("Error: User not found.");
                     }
