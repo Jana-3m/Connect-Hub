@@ -98,7 +98,7 @@ public class Group {
 public void setMembers(ArrayList<Member> members)
 {
     this.members=members;
- 
+ ///
 }
     
  

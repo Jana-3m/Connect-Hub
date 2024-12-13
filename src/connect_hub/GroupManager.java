@@ -65,7 +65,7 @@ public void loadGroupsFromFile() {
             groups = mapper.readValue(file, mapper.getTypeFactory().constructCollectionType(ArrayList.class, Group.class));
             
             // Debugging output
-            System.out.println("Groups loaded successfully. Number of groups loaded: " + groups.size());
+            //System.out.println("Groups loaded successfully. Number of groups loaded: " + groups.size());
             
             // Only set the count if the list is not empty
             if (!groups.isEmpty()) {
