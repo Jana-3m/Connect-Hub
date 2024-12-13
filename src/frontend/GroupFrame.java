@@ -11,6 +11,9 @@ import connect_hub.GroupManager;
 import connect_hub.GroupRequestsManager;
 import connect_hub.Member;
 import connect_hub.MemberManager;
+import connect_hub.Notification;
+import connect_hub.NotificationFactory;
+import connect_hub.NotificationManager;
 import connect_hub.Post;
 import connect_hub.PostManager;
 import connect_hub.User;
@@ -62,8 +65,21 @@ public class GroupFrame extends javax.swing.JFrame {
     private GetMemberRole memberRole;
     private ArrayList<Group> groups;
     private int groupId;
+    NotificationFactory nf;
+    
+    
+    
+    //
+    static ArrayList<Notification> allNotf=new ArrayList<>();
+    static ArrayList<Notification> notf = new ArrayList<>();
+    static NotificationManager nm = new NotificationManager(notf);
+    static int notfCounter= 1;
     
     public GroupFrame(Group group,int userId,int postCounter,MemberManager memberManager) {
+       //
+       
+       this.allNotf=nm.readNotifications();
+        notfCounter=allNotf.size();
        
         this.userId=userId;  //may be an admin/primary or normal member (current user)
         this.group=group; 
@@ -123,7 +139,7 @@ public class GroupFrame extends javax.swing.JFrame {
         promote.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                
+                groupManager.loadGroupsFromFile();
             MembersEdit m=new MembersEdit(group,userId,groupManager,userManager.loadUsersList(),groupManager.getGroupsList(),userManager);
 
             } });         
@@ -334,6 +350,17 @@ public class GroupFrame extends javax.swing.JFrame {
       //group.setPosts(posts);
       groupManager.saveGroupsToFile(groups);
       // postManager.saveToFile(posts);  //save to group posts file
+      int postId=Integer.parseInt(contentId);
+      int user1=Integer.parseInt(authorId);
+      int groupID=group.getGroupId();
+      String groupName = group.getName();
+      ArrayList<Integer> memberIds=groupManager.getAllMemberIdsByGroupId(groupID);
+      for (int user2:memberIds){
+          if(user2!= user1){
+      NotificationFactory.createNotification("GroupPost",notfCounter, user1, user2, groupID, postId);
+          notfCounter++;
+          }
+      }
        ArrayList<Post> newPost=new ArrayList<>();
        newPost.add(p);
        DisplayGroupPosts(newPost);

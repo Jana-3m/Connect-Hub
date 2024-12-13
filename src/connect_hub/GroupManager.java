@@ -20,7 +20,7 @@ import org.json.JSONObject;
 public class GroupManager {
     private ArrayList<Group> groups;
     private UserManager userManager;
-
+Group g;
     public GroupManager(UserManager userManager) {
         this.groups = new ArrayList<>();
         this.userManager = userManager;
@@ -39,6 +39,9 @@ public class GroupManager {
     }
 
     public void saveGroupsToFile(ArrayList<Group> groups) {
+        
+        System.out.println("awel group(IN SAVE)"+groups); 
+      
         ObjectMapper mapper = new ObjectMapper();
         mapper.registerModule(new JavaTimeModule());
         File file = new File("groups.json");
@@ -52,13 +55,20 @@ public class GroupManager {
     }
 
     public void loadGroupsFromFile() {
+        
         ObjectMapper mapper = new ObjectMapper();
         mapper.registerModule(new JavaTimeModule());
         File file = new File("groups.json");
         try {
             if (file.exists() && file.length() > 0) {
+                
+               // System.out.println("awel group(befor load)"+groups.get(0));   ////
+                
                 groups = mapper.readValue(file, mapper.getTypeFactory().constructCollectionType(ArrayList.class, Group.class));
-                System.out.println("Groups loaded successfully.");
+                System.out.println("Groups loaded successfully.(after the load)");    
+                
+             System.out.println("awel group(after load)"+groups.get(0));    ///
+             
                 Group.setCount(groups.get(groups.size() - 1).getGroupId());  //set count to last id in list
             } else {
                 groups = new ArrayList<>();
@@ -85,7 +95,23 @@ public class GroupManager {
         loadGroupsFromFile();
         return groups;
     }
+    public ArrayList<Integer> getAllMemberIdsByGroupId(int groupId){
+   ArrayList<Integer> memberIds=new ArrayList<>()  ;
+        for(int i=0;i<groups.size();i++){
+    g=groups.get(i);
+    if (g.getGroupId()== groupId)
+    {
+        for(Member member: g.getMembers())
+        {
+            memberIds.add(member.getUser().getUserId());
+        }
+    }
+   
+    }
+   
+    return memberIds;
     
+    }
    /* public void savePostsToFile(ArrayList<Post> allposts) {
     String fileName = "groupPosts.json";
     JSONArray postArray = new JSONArray();

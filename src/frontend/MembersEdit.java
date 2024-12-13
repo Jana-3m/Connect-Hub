@@ -51,6 +51,7 @@ public class MembersEdit extends javax.swing.JFrame {
          this.group=currentGroup;
        this.adminId=adminId;      //may be primary or admin
         this.groupManager=groupManager;
+        groupManager.loadGroupsFromFile();
         this.users=users;
       memberManager=new MemberManager(groupManager,this);
       this.groups=groups;
@@ -96,8 +97,8 @@ membersPanel.removeAll();
             removeButton.addActionListener(new ActionListener() {
                         @Override
                         public void actionPerformed(ActionEvent e) {
-         ArrayList<Group>g= memberManager.removeMemberFromGroup(group, memberId);
-           groupManager.saveGroupsToFile(g);
+         //ArrayList<Group>g= memberManager.removeMemberFromGroup(group, memberId);
+           //groupManager.saveGroupsToFile(g);
            removeButton.setEnabled(false);
            
            
@@ -130,7 +131,8 @@ membersPanel.removeAll();
                             if(memberRole.equals("Member"))   //if a normal memebr is promoted
                            {
              memberManager.promoteToAdmin(group,memberId ); 
-             groupManager.saveGroupsToFile(groups);         //SAVE
+             
+             //groupManager.saveGroupsToFile(groups);         //SAVE
              promoteButton.setEnabled(false);
             
            //demoteButton.setEnabled(false);
@@ -144,7 +146,7 @@ membersPanel.removeAll();
           promoteButton.setEnabled(false);
           demoteButton.setEnabled(false);
           promoteButton.setText("Admin promoted to Primary Admin"); 
-          userLabel.removeAll();
+          userLabel.removeAll();        
            membersPanel.remove(panel);
            membersPanel.revalidate();
            membersPanel.repaint();
@@ -163,7 +165,8 @@ membersPanel.removeAll();
            demoteButton.setEnabled(false); 
             }
              else
-          JOptionPane.showMessageDialog(MembersEdit.this, "Can't demote a Member","Error",JOptionPane.ERROR_MESSAGE);}
+          JOptionPane.showMessageDialog(MembersEdit.this, "Can't demote a Member","Error",JOptionPane.ERROR_MESSAGE);
+                        demoteButton.setEnabled(false);}  
                     });
           panel.add(demoteButton);            
           //membersPanel.add(userPanel);  
@@ -286,7 +289,7 @@ membersPanel.removeAll();
         /* Create and display the form */
         java.awt.EventQueue.invokeLater(new Runnable() {
             public void run() {
-                //new MembersEdit().setVisible(true);
+                new MembersEdit().setVisible(true);
             }
         });
     }

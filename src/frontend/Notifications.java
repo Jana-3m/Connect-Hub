@@ -10,17 +10,24 @@ import connect_hub.DeclineRequest;
 import connect_hub.GetRequests;
 import connect_hub.GetUsersList;
 import connect_hub.Group;
+
 import connect_hub.GroupActivityNotification;
 import connect_hub.GroupManager;
 import connect_hub.Member;
 import connect_hub.MemberManager;
+
+import connect_hub.GroupManager;
+import connect_hub.GroupPostNotification;
+
 import connect_hub.Notification;
+import connect_hub.NotificationFactory;
 import connect_hub.NotificationManager;
 import connect_hub.User;
 import connect_hub.UserManager;
 import java.util.ArrayList;
 import javax.swing.DefaultListModel;
 import javax.swing.JOptionPane;
+import static javax.swing.UIManager.getInt;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -36,26 +43,27 @@ public class Notifications extends javax.swing.JFrame {
     static ArrayList<User> users = new ArrayList<>();
     static UserManager u = new UserManager(users);
     static ArrayList<Notification> notf = new ArrayList<>();
-    static ArrayList<Group> grp = new ArrayList<>();
-    static NotificationManager nm;
-    static int notfCounter = 1;
-    //MemberManager m=new MemberManager(g,this);
-    private GroupManager gm = new GroupManager(u);
 
+    static NotificationManager nm = new NotificationManager(notf);
+    static int notfCounter= 1;
+    GroupManager gm=new GroupManager(u);
+    ArrayList<Group> group=new ArrayList<>();
     /**
      * Creates new form Notifications
      */
-    public Notifications(int userId, ArrayList<User> users, UserManager u) {
+    public Notifications(int userId,ArrayList<User> users,UserManager u,ArrayList<Group> group,GroupManager gm) {
         initComponents();
-        //this.g=g;
-        this.userId = userId;
-        this.users = users;
-        this.u = u;
-        users = u.loadUsersList();
-        nm = new NotificationManager(allNotf);
-        this.allNotf = nm.readNotifications();
-        notfCounter = allNotf.size();
-        grp = gm.getGroupsList();
+        this.userId=userId;
+        this.users=users;
+        this.u=u;
+        this.group=group;
+        this.gm=gm;
+        users=u.loadUsersList();
+        group=gm.getGroupsList();
+        this.allNotf=nm.readNotifications();
+        System.out.println(""+allNotf.size());
+        System.out.println(""+notf);
+        notfCounter=allNotf.size();
         loadNotifications(userId);
     }
 
@@ -63,6 +71,7 @@ public class Notifications extends javax.swing.JFrame {
         DefaultListModel<String> jlist1 = new DefaultListModel<>();
         for (Notification n : allNotf) {
             int id = n.getUser1();
+
             if (n.getUser2() == userId & !n.getSeen()) {
                 
                 if (n.getType().equals("FriendRequest")) {
@@ -90,11 +99,51 @@ public class Notifications extends javax.swing.JFrame {
                         if (flag==-1)
                             jlist1.addElement("You have been removed from group: "+ grp.get(groupId-1).getName());
                 }
+              else if
+                    (n.getType().equals("GroupPost")&(!n.getSeen()) & n.getUser2() == userId)
+            {System.out.println("Loading notification of type: " + n.getType());
+                
+                displayed.add(n);
+               
+                String username=users.get(id-1).getUsername();
+                int groupid = ((GroupPostNotification) n).getGroupID();
+                String groupname=group.get(groupid).getName();
+                System.out.println(groupid);
+                System.out.println(groupname);
+                jlist1.addElement(username+" added post in group"+groupname);
+                nm.saveNotification();
+        }
             }
         }
         nm.saveNotification();
         jList1.setModel(jlist1);
     }
+
+
+            if (n.getType().equals("FriendRequest")&(!n.getSeen()) & n.getUser2() == userId)
+            {System.out.println("Loading notification of type: " + n.getType());
+                displayed.add(n);
+                String username=users.get(id-1).getUsername();
+              
+                jlist1.addElement(username+" has sent you a friend request!");
+                nm.saveNotification();
+            }
+            
+            //else if  (n.getType().equals("GroupAddition")&(!n.getSeen()) & n.getUser2() == userId){
+       // displayed.add(n);
+       // System.out.println("Loading notification of type: " + n.getType());
+       // String username=users.get(id-1).getUsername();
+       // int groupid2 = ((GroupPostNotification) n).getGroupID();
+        //  String groupname2=group.get(id-1).getName();
+                //System.out.println(groupid);
+          //      //System.out.println(groupname);
+           //     jlist1.addElement(username+" request to join group  accepted  in group");
+      //  nm.saveNotification();
+      //  }
+        jList1.setModel(jlist1);
+    }
+    
+}
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -173,9 +222,11 @@ public class Notifications extends javax.swing.JFrame {
         required.setSeen(true);
         displayed.remove(selectedIndex);
         DefaultListModel<String> listModel = (DefaultListModel<String>) jList1.getModel();
+
         listModel.remove(selectedIndex);
         jList1.setModel(listModel);
         nm.saveNotification();
+
 
     }//GEN-LAST:event_jButton1ActionPerformed
 
@@ -211,7 +262,10 @@ public class Notifications extends javax.swing.JFrame {
             public void run() {
                 ArrayList<User> users = new GetUsersList().loadUsersList(); // Load users
                 UserManager userManager = new UserManager(users); // Create UserManager
-                new Notifications(userId, users, u).setVisible(true);
+               ArrayList<Group> group=new ArrayList<>();
+                GroupManager gm=new GroupManager(u);
+    
+                new Notifications(userId, users, u,group,gm).setVisible(true);
             }
         });
     }
