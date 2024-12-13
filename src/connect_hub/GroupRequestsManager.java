@@ -22,6 +22,8 @@ public class GroupRequestsManager {
     private UserManager userManager;
     private JFrame frame;
     private ArrayList<Group> groups;
+
+
 static int notfCounter=1;
  static ArrayList<Notification> allNotf=new ArrayList<>();
     static ArrayList<Notification> notf = new ArrayList<>();
@@ -33,6 +35,7 @@ static int notfCounter=1;
         
         
         
+
         this.groupManager = groupManager;
         groupManager.loadGroupsFromFile();
         groups=groupManager.getGroupsList();
@@ -125,6 +128,8 @@ static int notfCounter=1;
                  }
                  }
                         JOptionPane.showMessageDialog(frame,"Join request approved and user added to the group.");
+                        NotificationFactory.createNotification("GroupActivity",notfCounter,adminId , user.getUserId(), group.getGroupId());
+                        nm.saveNotification();
                     } else {
                         System.out.println("Error: User not found.");
                     }
