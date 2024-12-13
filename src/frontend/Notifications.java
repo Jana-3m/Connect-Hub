@@ -11,6 +11,11 @@ import connect_hub.GetRequests;
 import connect_hub.GetUsersList;
 import connect_hub.Group;
 
+import connect_hub.GroupActivityNotification;
+import connect_hub.GroupManager;
+import connect_hub.Member;
+import connect_hub.MemberManager;
+
 import connect_hub.GroupManager;
 import connect_hub.GroupPostNotification;
 import connect_hub.GroupRoleNotification;
@@ -32,12 +37,13 @@ import org.json.JSONObject;
  */
 public class Notifications extends javax.swing.JFrame {
 
-    static ArrayList<Notification> allNotf=new ArrayList<>();
-    ArrayList <Notification> displayed=new ArrayList<>();
+    static ArrayList<Notification> allNotf = new ArrayList<>();
+    ArrayList<Notification> displayed = new ArrayList<>();
     static int userId;
-    static ArrayList<User> users=new ArrayList<>();
-    static UserManager u=new UserManager(users);
+    static ArrayList<User> users = new ArrayList<>();
+    static UserManager u = new UserManager(users);
     static ArrayList<Notification> notf = new ArrayList<>();
+
     static NotificationManager nm = new NotificationManager(notf);
     static int notfCounter= 1;
     GroupManager gm=new GroupManager(u);
@@ -59,21 +65,41 @@ public class Notifications extends javax.swing.JFrame {
         System.out.println(""+notf);
         notfCounter=allNotf.size();
         loadNotifications(userId);
-
     }
 
     public void loadNotifications(int userID) {
         DefaultListModel<String> jlist1 = new DefaultListModel<>();
         for (Notification n : allNotf) {
             int id = n.getUser1();
-            if (n.getType().equals("FriendRequest")&(!n.getSeen()) & n.getUser2() == userId)
-            {System.out.println("Loading notification of type: " + n.getType());
-                displayed.add(n);
-                String username=users.get(id-1).getUsername();
-              
-                jlist1.addElement(username+" has sent you a friend request!");
-                nm.saveNotification();
-            }else if
+
+            if (n.getUser2() == userId & !n.getSeen()) {
+                
+                if (n.getType().equals("FriendRequest")) {
+                    displayed.add(n);
+                    String username = users.get(id - 1).getUsername();
+                    jlist1.addElement(username + " has sent you a friend request!");
+                } else if (n.getType().equals("GroupActivity")) 
+                {
+                    int searchKey = userId;
+                    int groupId= ((GroupActivityNotification) n).getGroupID();
+                        System.out.println("FEL FOR");
+                        ArrayList<Member> m=grp.get(groupId-1).getMembers();
+                        int flag=-1;
+                        for (Member member: m)
+                        {
+                            
+                            if(member.getUser().getUserId()==searchKey)
+                            {
+                                jlist1.addElement("You have been added to group: "+ grp.get(groupId-1).getName());
+                                displayed.add(n); 
+                                flag=1;
+                                break;
+                            }
+                        }
+                        if (flag==-1)
+                            jlist1.addElement("You have been removed from group: "+ grp.get(groupId-1).getName());
+                }
+              else if
                     (n.getType().equals("GroupPost")&(!n.getSeen()) & n.getUser2() == userId)
             {System.out.println("Loading notification of type: " + n.getType());
                 
@@ -98,6 +124,21 @@ public class Notifications extends javax.swing.JFrame {
                 nm.saveNotification();
     
         }
+            }
+        }
+        nm.saveNotification();
+        jList1.setModel(jlist1);
+    }
+
+
+            if (n.getType().equals("FriendRequest")&(!n.getSeen()) & n.getUser2() == userId)
+            {System.out.println("Loading notification of type: " + n.getType());
+                displayed.add(n);
+                String username=users.get(id-1).getUsername();
+              
+                jlist1.addElement(username+" has sent you a friend request!");
+                nm.saveNotification();
+            }
             
             //else if  (n.getType().equals("GroupAddition")&(!n.getSeen()) & n.getUser2() == userId){
        // displayed.add(n);
@@ -114,6 +155,7 @@ public class Notifications extends javax.swing.JFrame {
     }
     jList1.setModel(jlist1);
 }
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -127,7 +169,7 @@ public class Notifications extends javax.swing.JFrame {
         jList1 = new javax.swing.JList<>();
         jButton1 = new javax.swing.JButton();
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
 
         jScrollPane3.setViewportView(jList1);
 
@@ -165,38 +207,37 @@ public class Notifications extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-        int selectedIndex = jList1.getSelectedIndex();  //ADDITIONS NEEDED!!!
-        Notification required=displayed.get(selectedIndex);
-        if (required.getType().equals("FriendRequest"))
-                {
-                Object[] options = {"Accept", "Decline"};
+        int selectedIndex = jList1.getSelectedIndex();  //ADDITIONS NEEDED!!!--done
+        Notification required = displayed.get(selectedIndex);
+        if (required.getType().equals("FriendRequest")) {
+            Object[] options = {"Accept", "Decline"};
+            int response = JOptionPane.showOptionDialog(this, "New Friend Request from user: ", "Friend Request", JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, options, options[0]);
+            if (response == 0) {
+                // Accept
+                AcceptRequest acceptRequest = new AcceptRequest(u, required.getUser1(), required.getUser2());
+                acceptRequest.accept();
+                JOptionPane.showMessageDialog(this, "You are now friends!");
 
-        // Show the JOptionPane with the custom options
-        int response = JOptionPane.showOptionDialog(this,"New Friend Request from user: ", "Friend Request", JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, options, options[0]);
-        if (response == 0) {
-            // Accept
-            AcceptRequest acceptRequest = new AcceptRequest(u,required.getUser1(),required.getUser2());
-            acceptRequest.accept();
-            JOptionPane.showMessageDialog(this, "You are now friends!");
-            
-
-        } else if (response == 1) {
-            // Delete
-            DeclineRequest declineRequest = new DeclineRequest(u, required.getUser1(), required.getUser2());
+            } else if (response == 1) {
+                // Delete
+                DeclineRequest declineRequest = new DeclineRequest(u, required.getUser1(), required.getUser2());
                 declineRequest.declineRequest();
-            JOptionPane.showMessageDialog(this, "Friend Request Declined.");
-        } else {
-            // X pressed
-            JOptionPane.showMessageDialog(this, "No action taken.");
-        }}
+                JOptionPane.showMessageDialog(this, "Friend Request Declined.");
+            } else {
+                // X pressed
+                JOptionPane.showMessageDialog(this, "No action taken.");
+            }
+        } else if (required.getType().equals("GroupActivity")) {
+                
+        }
         required.setSeen(true);
         displayed.remove(selectedIndex);
         DefaultListModel<String> listModel = (DefaultListModel<String>) jList1.getModel();
-            listModel.remove(selectedIndex);
 
-         
-            jList1.setModel(listModel);
-            nm.saveNotification();
+        listModel.remove(selectedIndex);
+        jList1.setModel(listModel);
+        nm.saveNotification();
+
 
     }//GEN-LAST:event_jButton1ActionPerformed
 
