@@ -7,9 +7,15 @@ package frontend;
 import connect_hub.BlockUser;
 import connect_hub.GetFriendSuggestions;
 import connect_hub.GetUsersList;
+import connect_hub.Notification;
+import connect_hub.NotificationFactory;
+import connect_hub.NotificationManager;
 import connect_hub.SendRequest;
 import connect_hub.User;
 import connect_hub.UserManager;
+import static frontend.Notifications.allNotf;
+import static frontend.Notifications.nm;
+import static frontend.Notifications.notfCounter;
 import java.util.ArrayList;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
@@ -23,8 +29,19 @@ import org.json.JSONObject;
 public class FriendSuggestionsFrame extends javax.swing.JFrame {
     private UserManager userManager;
     private int id;
-
+    
+    //!!notification handling for add freind
+    static ArrayList<Notification> allNotf=new ArrayList<>();
+    static ArrayList<Notification> notf = new ArrayList<>();
+    static NotificationManager nm = new NotificationManager(notf);
+    static int notfCounter= 1;
+    
     public FriendSuggestionsFrame(UserManager userManager, int userId) {
+        
+        this.allNotf=nm.readNotifications();
+        notfCounter=allNotf.size();
+        //!!end of notification handling for add freind
+        
         this.userManager = userManager; // Initialize UserManager
         this.id = userId;
         initComponents(); // Initialize UI components
@@ -151,6 +168,7 @@ public class FriendSuggestionsFrame extends javax.swing.JFrame {
                 }
             }
 
+            
             if (friendUserId != -1) {
                 BlockUser blockRequest = new BlockUser(userManager, id, friendUserId); // Pass UserManager
                 blockRequest.block();  // Call the block method
@@ -187,7 +205,10 @@ public class FriendSuggestionsFrame extends javax.swing.JFrame {
             if (friendUserId != -1) {
                 SendRequest request = new SendRequest(userManager, id, friendUserId); // Pass current user's ID
                 request.addFriend(); // Call the method to add friend
-
+                
+                NotificationFactory.createNotification("FriendRequest", notfCounter, id, friendUserId); //notification handling-friend req
+                notfCounter++;
+                
                 DefaultTableModel model = (DefaultTableModel) jTable1.getModel();
                 model.removeRow(selectedRow);  // Optionally remove the added friend from the table
                 JOptionPane.showMessageDialog(null,"Friend request to " + username + " sent.");

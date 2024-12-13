@@ -97,8 +97,8 @@ membersPanel.removeAll();
             removeButton.addActionListener(new ActionListener() {
                         @Override
                         public void actionPerformed(ActionEvent e) {
-         ArrayList<Group>g= memberManager.removeMemberFromGroup(group, memberId);
-           groupManager.saveGroupsToFile(g);
+         //ArrayList<Group>g= memberManager.removeMemberFromGroup(group, memberId);
+           //groupManager.saveGroupsToFile(g);
            removeButton.setEnabled(false);
            
            
