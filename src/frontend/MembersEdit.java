@@ -48,7 +48,8 @@ public class MembersEdit extends javax.swing.JFrame {
    
    
     public MembersEdit(Group currentGroup, int adminId, GroupManager groupManager,ArrayList<User> users,ArrayList<Group> groups,UserManager userManager) {
-         this.group=currentGroup;
+         setVisible(true);
+        this.group=currentGroup;
        this.adminId=adminId;      //may be primary or admin
         this.groupManager=groupManager;
         groupManager.loadGroupsFromFile();
@@ -99,10 +100,12 @@ membersPanel.removeAll();
             removeButton.addActionListener(new ActionListener() {
                         @Override
                         public void actionPerformed(ActionEvent e) {
+
          ArrayList<Group>g= memberManager.removeMemberFromGroup(group, memberId,members.indexOf(m));
         
            groupManager.saveGroupsToFile(g);
            groupManager.loadGroupsFromFile();
+
            removeButton.setEnabled(false);
            
            
@@ -292,7 +295,7 @@ membersPanel.removeAll();
         /* Create and display the form */
         java.awt.EventQueue.invokeLater(new Runnable() {
             public void run() {
-                //new MembersEdit().setVisible(true);
+              //  new MembersEdit().setVisible(true);
             }
         });
     }
