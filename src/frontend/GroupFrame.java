@@ -31,6 +31,7 @@ import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JFileChooser;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTextArea;
 import org.json.JSONArray;
@@ -64,7 +65,7 @@ public class GroupFrame extends javax.swing.JFrame {
     
     public GroupFrame(Group group,int userId,int postCounter,MemberManager memberManager) {
        
-        this.userId=userId;
+        this.userId=userId;  //may be an admin/primary or normal member (current user)
         this.group=group; 
         this.groupId=group.getGroupId();
         this.postCounter=postCounter;
@@ -96,30 +97,40 @@ public class GroupFrame extends javax.swing.JFrame {
        DefaultListModel <String> list=new DefaultListModel<>();
        list.addElement(group.getDescription());
        description.setModel(list);
-       
-       if(memberManager.getMemberById(userId, group).getRole().equals("Primary Admin"))
-        primaryAdminDisplay();   //displays admin buttons
-    
+       String role=memberManager.getMemberById(userId, group).getRole();
+       if(role.equals("Primary Admin") || role.equals("Admin"))
+        AdminDisplay();   //displays admin/primaryAdmin buttons
+      
     }
     
     
-    public void primaryAdminDisplay()
+    public void AdminDisplay()    //approve\decline request buttons for both admins
     {
         joinRequests=requestManager.getJoinRequests(group.getName());
       //setLayout(new BoxLayout(getContentPane(), BoxLayout.Y_AXIS)); 
    JButton acceptJoin = new JButton("Join Requests");
-  acceptJoin.setBounds(490, 50, 120, 27);  // x, y, width, height
+  acceptJoin.setBounds(495, 50, 120, 27);  // x, y, width, height
        add(acceptJoin);   
         acceptJoin.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
             ViewRequests view=new ViewRequests(joinRequests,group,userId,groupManager,userManager.loadUsersList());
 
-            } });   
+            } }); 
+  JButton promote= new JButton("Manage Members");     
+        promote.setBounds(495, 85, 139, 27);
+        add(promote);
+        promote.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                
+            MembersEdit m=new MembersEdit(group,userId,groupManager,userManager.loadUsersList(),groupManager.getGroupsList(),userManager);
+
+            } });         
        
     }
    
- 
+    
     public void DisplayGroupPosts(ArrayList<Post> posts)     
     {
       postsScroll.setLayout(new BoxLayout(postsScroll, BoxLayout.Y_AXIS));
@@ -349,8 +360,16 @@ public class GroupFrame extends javax.swing.JFrame {
 
     private void LeaveActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_LeaveActionPerformed
         // TODO add your handling code here:
-        memberManager.leaveGroup(group, userId);
-        dispose();  //after leaving you shouldn't be able to view group again
+        if(memberManager.getMemberById(userId, group).getRole().equals("Primary Admin")) //checking if member is a primary admin
+        { 
+          JOptionPane.showMessageDialog(this, "You must select another Primary Admin first!","Error",JOptionPane.ERROR_MESSAGE);
+        }
+        else
+        {
+            memberManager.leaveGroup(group, userId);
+            dispose();  //after leaving you shouldn't be able to view group again
+        }
+        
     }//GEN-LAST:event_LeaveActionPerformed
 
     /**
