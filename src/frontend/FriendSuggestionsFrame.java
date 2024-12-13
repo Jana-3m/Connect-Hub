@@ -207,6 +207,7 @@ public class FriendSuggestionsFrame extends javax.swing.JFrame {
                 request.addFriend(); // Call the method to add friend
                 
                 NotificationFactory.createNotification("FriendRequest", notfCounter, id, friendUserId); //notification handling-friend req
+                notfCounter++;
                 
                 DefaultTableModel model = (DefaultTableModel) jTable1.getModel();
                 model.removeRow(selectedRow);  // Optionally remove the added friend from the table
