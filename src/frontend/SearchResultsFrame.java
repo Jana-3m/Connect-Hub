@@ -140,6 +140,8 @@ private GroupManager gManager;
                  viewButton.setEnabled(false);
                  leaveButton.setEnabled(false);
                  leaveButton.setText("Left group");
+                 groupResults.revalidate();
+                 groupResults.repaint();
                 //displayGroupResults(results,userId);
                  }
               }
