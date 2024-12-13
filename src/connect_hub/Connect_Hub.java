@@ -22,8 +22,11 @@ static JSONArray friendsArray;
      * @param args the command line arguments
      */
     public static void main(String[] args) {
-        UserMainFrame u =new UserMainFrame();
+      UserMainFrame u =new UserMainFrame();
       u.setVisible(true);
+     
+      
+      
       
      // GetFriendsList g=new GetFriendsList();
       //friendsArray=g.getFriends(1);

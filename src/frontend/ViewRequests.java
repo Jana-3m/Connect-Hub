@@ -40,6 +40,7 @@ public class ViewRequests extends javax.swing.JFrame {
       private Group group;
     private GroupRequestsManager requestManager;
     private GetMemberRole memberRole;
+    private int adminId;
      
     public ViewRequests(JSONArray joinRequests,Group group,int adminId,GroupManager groupManager,ArrayList<User> users) {
         this.joinRequests= joinRequests;
@@ -51,11 +52,11 @@ public class ViewRequests extends javax.swing.JFrame {
         this.group=group;
       memberRole=new GetMemberRole();
      requestManager=new GroupRequestsManager(groupManager,memberRole,userManager,this);
-       
+     this.adminId=adminId;
       
         initComponents();
         
-        
+  
         
         setLayout(new BoxLayout(getContentPane(), BoxLayout.Y_AXIS)); 
            JPanel requestsPanel=new JPanel();
@@ -64,13 +65,15 @@ public class ViewRequests extends javax.swing.JFrame {
               //  requestsPanel.removeAll();
               //System.out.println(joinRequests);
         for (int i=0; i<joinRequests.length(); i++) {
-                    JSONObject request = joinRequests.getJSONObject(i);
+            
+     JSONObject request = joinRequests.getJSONObject(i);
+     int index=i;
              int userId=request.getInt("userId");   //get the user's id (the user that sent the request)
              User u=userManager.getUserById(userId);
-              // Check if m is null (no member found for the given memberId)
+              //check if m is null (no member found for the given memberId)
         if (u == null) {
-            System.out.println("No user found with ID: " + userId);  // Debugging message
-            continue;  // Skip this iteration if no member is found
+           //debugging msg
+            continue;  //skip this iteration if no member is found
         }
           String name=u.getUsername();
           JLabel userLabel = new JLabel( name );
@@ -91,6 +94,12 @@ public class ViewRequests extends javax.swing.JFrame {
            acceptButton.setEnabled(false);
            denyButton.setEnabled(false);
             acceptButton.setText("Request Accepted");
+            userLabel.setText("");
+             userLabel.removeAll();
+            requestsPanel.remove(userPanel);    //update the list
+              requestsPanel.revalidate();
+               requestsPanel.repaint();
+                joinRequests.remove(index);
                         }
                     });
                     userPanel.add(acceptButton);
@@ -99,10 +108,15 @@ public class ViewRequests extends javax.swing.JFrame {
                     denyButton.addActionListener(new ActionListener() {
                         @Override
                         public void actionPerformed(ActionEvent e) {
-                requestManager.cancelJoinRequest(userId, group.getName());
+                requestManager.denyJoinRequest(adminId,userId, group.getName());
             denyButton.setEnabled(false);
             acceptButton.setEnabled(false);
             denyButton.setText("Request Denied");
+            userLabel.removeAll();
+            requestsPanel.remove(userPanel);
+           requestsPanel.revalidate();
+         requestsPanel.repaint();
+             joinRequests.remove(index);
                         }
                     });
           userPanel.add(denyButton);            
@@ -141,16 +155,16 @@ public class ViewRequests extends javax.swing.JFrame {
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addContainerGap(394, Short.MAX_VALUE)
-                .addComponent(Back)
-                .addContainerGap())
+                .addContainerGap(355, Short.MAX_VALUE)
+                .addComponent(Back, javax.swing.GroupLayout.PREFERRED_SIZE, 90, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(27, 27, 27))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addGap(14, 14, 14)
-                .addComponent(Back)
-                .addContainerGap(263, Short.MAX_VALUE))
+                .addContainerGap()
+                .addComponent(Back, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(260, Short.MAX_VALUE))
         );
 
         pack();

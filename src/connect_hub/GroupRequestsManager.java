@@ -102,7 +102,7 @@ public class GroupRequestsManager {
                         Member newMember = new Member(user, "Member");
                         group.getMembers().add(newMember);
                         groupManager.saveGroupsToFile(groups);
-                        System.out.println("Join request approved and user added to the group.");
+                        JOptionPane.showMessageDialog(frame,"Join request approved and user added to the group.");
                     } else {
                         System.out.println("Error: User not found.");
                     }
@@ -163,7 +163,7 @@ public class GroupRequestsManager {
     
     
 
-    private boolean hasAdminPrivileges(int userId, String groupName) {
+    public boolean hasAdminPrivileges(int userId, String groupName) {
         Group group = groupManager.getGroupByName(groupName);
         if (group != null) {
             String status = memberStatusChecker.getStatus(group, userId);
