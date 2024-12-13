@@ -7,8 +7,12 @@ package connect_hub;
 import frontend.GroupFrame;
 import frontend.SearchResultsFrame;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 /**
  *
@@ -19,11 +23,13 @@ public class MemberManager {
     private GroupManager groupManager;
    private JFrame frame;
    private ArrayList<Group> groups;
+    private Map<Integer, ArrayList<Integer>> usersWhoLeftGroups;
     // Constructor accepts GroupManager instance for group-related operations
     public MemberManager(GroupManager groupManager,JFrame frame) {
         this.groupManager = groupManager;
         groupManager.loadGroupsFromFile();
         groups=groupManager.getGroupsList();
+        this.usersWhoLeftGroups = new HashMap<>();
         if(frame instanceof SearchResultsFrame)
         this.frame=(SearchResultsFrame)frame;
         else  if(frame instanceof GroupFrame)
@@ -103,9 +109,9 @@ public class MemberManager {
         System.out.println("Error: Admin not found.");
     }
 
-    // Member leaves the group
     public void leaveGroup(Group group, int userId) {
         Member leavingMember = null;
+
         for (Member member : group.getMembers()) {
             if (member.getUser().getUserId() == userId) {
                 leavingMember = member;
@@ -114,17 +120,34 @@ public class MemberManager {
         }
 
         if (leavingMember != null) {
-            leavingMember.setRole("Left");
-            group.getMembers().remove(leavingMember); // Removes the leaving member from the group members list
+            group.getMembers().remove(leavingMember);
             groupManager.saveGroupsToFile(groups);
-            JOptionPane.showMessageDialog(frame,"Left group successfully and will not be recommended again");
-            //System.out.println("User with ID " + userId + " left the group and will not be recommended again.");
+
+            // Add the user ID to the list of users who left the group
+            if (!usersWhoLeftGroups.containsKey(group.getGroupId())) {
+                usersWhoLeftGroups.put(group.getGroupId(), new ArrayList<>());
+            }
+            usersWhoLeftGroups.get(group.getGroupId()).add(userId);
+
+            System.out.println("User with ID " + userId + " left the group and won't be recommended again.");
         } else {
-             JOptionPane.showMessageDialog(frame,"Not a member of this group already!","Error",JOptionPane.ERROR_MESSAGE);
-            //System.out.println("Error: Member not found in the group.");
+            System.out.println("Error: Member not found in the group.");
         }
     }
-    
+
+     public JSONArray getUsersWhoLeftGroup(int groupId) {
+        JSONArray leftUsersArray = new JSONArray();
+
+        if (usersWhoLeftGroups.containsKey(groupId)) {
+            for (Integer userId : usersWhoLeftGroups.get(groupId)) {
+                JSONObject userJson = new JSONObject();
+                userJson.put("userId", userId);
+                leftUsersArray.put(userJson);
+            }
+        }
+
+        return leftUsersArray;
+    }
     public Member getMemberById(int userId, Group group) {
     for (Member member : group.getMembers()) { 
         if (member.getUser().getUserId() == userId) { 

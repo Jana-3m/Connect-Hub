@@ -5,13 +5,18 @@
 package frontend;
 
 import connect_hub.Content;
+import connect_hub.GetFriendSuggestions;
 import connect_hub.GetFriends;
 import connect_hub.GetFriendsList;
+import connect_hub.GetGroupSuggestions;
+import connect_hub.GetMemberRole;
 import connect_hub.Group;
 import connect_hub.GroupManager;
+import connect_hub.GroupRequestsManager;
 import connect_hub.MemberManager;
 import connect_hub.PostManager;
 import connect_hub.Post;
+import connect_hub.SendRequest;
 import connect_hub.Stories;
 import connect_hub.User;
 import connect_hub.UserManager;
@@ -30,6 +35,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
+import javax.swing.table.DefaultTableModel;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -54,6 +60,7 @@ private JSONArray friendsArray;
 private GetFriendsList g;
 private UserManager userManager;
 private GroupManager gpManager;
+private MemberManager mManager;
 private  ArrayList<Group> groups;
 
 
@@ -79,9 +86,55 @@ private  ArrayList<Group> groups;
        loadFriendsPosts();
         uManager=new UserManager(users);
         gpManager=new GroupManager(uManager);
+          mManager = new MemberManager(gpManager, this);
        groups=gpManager.getGroupsList();
         
+    populateFriendSuggestions(userId); // Populate the friend suggestions table
+    populateGroupSuggestions(userId);
+}
+
+// Method to populate the friend suggestions table
+private void populateFriendSuggestions(int userId) {
+    DefaultTableModel model = (DefaultTableModel) jTable1.getModel();
+
+    // Fetch friend suggestions as a JSON array containing only usernames
+    GetFriendSuggestions friend = new GetFriendSuggestions(userId);
+    JSONArray suggestions = friend.suggestFriends(); // Get friend suggestions as JSON array
+
+    // Populate the table with usernames from the JSON array
+    Object[] rowData = new Object[1]; // Only 1 column for username
+    for (int i = 0; i < suggestions.length(); i++) {
+        JSONObject suggestedUser = suggestions.getJSONObject(i);
+        rowData[0] = suggestedUser.getString("username"); // Add only the username to the table
+        model.addRow(rowData);
+    }}
+private void populateGroupSuggestions(int userId) {
+    DefaultTableModel model = (DefaultTableModel) jTable2.getModel(); // Assuming jTable2 is for group suggestions
+    model.setRowCount(0); // Clear the table before populating
+
+    try {
+        // Fetch group suggestions using GetGroupSuggestions
+        GetGroupSuggestions groupSuggestionsFetcher = new GetGroupSuggestions(userId, mManager, gpManager);
+        JSONArray suggestions = groupSuggestionsFetcher.suggestGroups(); // Fetch the group suggestions as a JSON array
+
+        // Populate the table with group names from the JSON array
+        Object[] rowData = new Object[1]; // Only 1 column for group name
+        for (int i = 0; i < suggestions.length(); i++) {
+            JSONObject suggestedGroup = suggestions.getJSONObject(i);
+
+            // Print the group object to inspect its structure
+            System.out.println(suggestedGroup.toString()); 
+
+            // Use "name" instead of "groupName" based on the provided JSON structure
+            String groupName = suggestedGroup.optString("name", "Unknown Group");
+            rowData[0] = groupName; // Add the group name to the table
+            model.addRow(rowData);
+        }
+    } catch (Exception e) {
+        e.printStackTrace(); // Handle any exceptions that occur during the process
+        JOptionPane.showMessageDialog(this, "Error fetching group suggestions.", "Error", JOptionPane.ERROR_MESSAGE);
     }
+}
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -108,6 +161,12 @@ private  ArrayList<Group> groups;
         jLabel1 = new javax.swing.JLabel();
         CreateGroup = new javax.swing.JButton();
         jButton2 = new javax.swing.JButton();
+        jScrollPane2 = new javax.swing.JScrollPane();
+        jTable1 = new javax.swing.JTable();
+        jButton3 = new javax.swing.JButton();
+        jScrollPane3 = new javax.swing.JScrollPane();
+        jTable2 = new javax.swing.JTable();
+        jButton4 = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -160,7 +219,7 @@ private  ArrayList<Group> groups;
         postsScroll.setLayout(postsScrollLayout);
         postsScrollLayout.setHorizontalGroup(
             postsScrollLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 634, Short.MAX_VALUE)
+            .addGap(0, 728, Short.MAX_VALUE)
         );
         postsScrollLayout.setVerticalGroup(
             postsScrollLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -198,6 +257,56 @@ private  ArrayList<Group> groups;
             }
         });
 
+        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Friend Suggestions"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        jScrollPane2.setViewportView(jTable1);
+
+        jButton3.setText("Add Friend");
+        jButton3.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton3ActionPerformed(evt);
+            }
+        });
+
+        jTable2.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Group Suggestions"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        jScrollPane3.setViewportView(jTable2);
+
+        jButton4.setText("Join Group");
+        jButton4.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton4ActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -208,33 +317,21 @@ private  ArrayList<Group> groups;
                     .addGroup(layout.createSequentialGroup()
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addGroup(layout.createSequentialGroup()
-                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, layout.createSequentialGroup()
-                                        .addComponent(AddImage)
-                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                        .addComponent(Post))
-                                    .addComponent(jScrollPane1, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 226, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                .addGap(0, 0, Short.MAX_VALUE))
-                            .addGroup(layout.createSequentialGroup()
                                 .addComponent(ViewProfile)
                                 .addGap(70, 70, 70)
                                 .addComponent(jLabel1)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-
                                 .addComponent(SearchField, javax.swing.GroupLayout.PREFERRED_SIZE, 175, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                                .addGroup(javax.swing.GroupLayout.Alignment.LEADING, layout.createSequentialGroup()
-                                    .addComponent(AddImage)
-                                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                    .addComponent(Post))
-                                .addComponent(jScrollPane1, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 226, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 29, Short.MAX_VALUE)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-
                             .addGroup(layout.createSequentialGroup()
-                                .addGap(0, 0, Short.MAX_VALUE)
-                                .addComponent(jButton2)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(AddImage)
+                                .addGap(65, 65, 65)
+                                .addComponent(Post)
+                                .addGap(46, 46, 46)
+                                .addComponent(jButton2))
+                            .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 258, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addGroup(layout.createSequentialGroup()
                                 .addComponent(jButton1)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                                 .addComponent(ViewFriends))
@@ -247,14 +344,22 @@ private  ArrayList<Group> groups;
                         .addComponent(Logout))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                         .addComponent(scrollPane, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
-                        .addGap(57, 57, 57)))
+                        .addGap(57, 57, 57))
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 155, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jButton3, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(119, 119, 119)
+                        .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 155, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(jButton4, javax.swing.GroupLayout.PREFERRED_SIZE, 98, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(0, 0, Short.MAX_VALUE)))
                 .addContainerGap())
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addGap(9, 9, 9)
-
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                         .addComponent(ViewFriends)
@@ -263,24 +368,26 @@ private  ArrayList<Group> groups;
                         .addComponent(jLabel1))
                     .addComponent(ViewProfile))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jScrollPane4, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 91, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jScrollPane4, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 91, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(Post)
-                                    .addComponent(AddImage)))))
-                    .addComponent(CreateGroup))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 43, Short.MAX_VALUE)
-                .addComponent(scrollPane, javax.swing.GroupLayout.PREFERRED_SIZE, 213, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(jScrollPane4, javax.swing.GroupLayout.DEFAULT_SIZE, 120, Short.MAX_VALUE)
+                    .addComponent(CreateGroup)
+                    .addComponent(jScrollPane1))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(AddImage)
+                    .addComponent(Post)
+                    .addComponent(jButton2))
                 .addGap(18, 18, 18)
-                .addComponent(Logout))
+                .addComponent(scrollPane, javax.swing.GroupLayout.PREFERRED_SIZE, 213, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 45, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jButton3)
+                    .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 45, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jButton4))
+                .addGap(63, 63, 63)
+                .addComponent(Logout)
+                .addGap(19, 19, 19))
         );
 
         pack();
@@ -534,6 +641,70 @@ new GroupCreationFrame(users,userId);
         n.setVisible(true);
     }//GEN-LAST:event_jButton2ActionPerformed
 
+    private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
+        // TODO add your handling code here:
+        int selectedRow = jTable1.getSelectedRow();
+
+        if (selectedRow != -1) { // Check if a row is selected
+            String username = (String) jTable1.getValueAt(selectedRow, 0);  // Get the selected username
+
+            // Get the suggested user ID directly from the JSONArray (already populated with username and userId)
+            GetFriendSuggestions friend = new GetFriendSuggestions(userId);
+            JSONArray suggestions = friend.suggestFriends(); // Get friend suggestions as JSON array
+            int friendUserId = -1;
+            for (int i = 0; i < suggestions.length(); i++) {
+                JSONObject suggestedUser = suggestions.getJSONObject(i);
+                if (suggestedUser.getString("username").equals(username)) {
+                    friendUserId = suggestedUser.getInt("userId");
+                    break;
+                }
+            }
+
+            if (friendUserId != -1) {
+                SendRequest request = new SendRequest(userManager, userId, friendUserId); // Pass current user's ID
+                request.addFriend(); // Call the method to add friend
+
+                DefaultTableModel model = (DefaultTableModel) jTable1.getModel();
+                model.removeRow(selectedRow);  // Optionally remove the added friend from the table
+                System.out.println("Friend request to " + username + " sent.");
+            } else {
+                System.out.println("User not found.");
+            }
+        } else {
+            System.out.println("No row selected. Please select a friend request to send.");
+        }
+    }//GEN-LAST:event_jButton3ActionPerformed
+
+    private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
+        // TODO add your handling code here:
+         int selectedRow = jTable2.getSelectedRow(); // Get the selected row from the table
+
+    if (selectedRow != -1) { // Check if a row is selected
+        String groupName = (String) jTable2.getValueAt(selectedRow, 0); // Get the selected group name
+
+        // Use GroupRequestsManager to send a join request
+        try {
+            // Create a new GroupRequestsManager instance (ensure it's initialized with proper params)
+            GroupRequestsManager requestManager = new GroupRequestsManager(gpManager, new GetMemberRole(), userManager, this);
+
+            // Send the join request
+            requestManager.sendJoinRequest(userId, groupName);
+             DefaultTableModel model = (DefaultTableModel) jTable2.getModel();
+                model.removeRow(selectedRow);
+            // Inform the user that the request has been sent
+            JOptionPane.showMessageDialog(this, "Join request sent for group: " + groupName, "Request Sent", JOptionPane.INFORMATION_MESSAGE);
+            
+
+        } catch (Exception e) {
+            // Handle any errors that occur during the process
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(this, "An error occurred while sending the join request.", "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    } else {
+        JOptionPane.showMessageDialog(this, "Select a group to join", "Error", JOptionPane.ERROR_MESSAGE);
+    }
+    }//GEN-LAST:event_jButton4ActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -581,10 +752,16 @@ new GroupCreationFrame(users,userId);
     private javax.swing.JButton ViewProfile;
     private javax.swing.JButton jButton1;
     private javax.swing.JButton jButton2;
+    private javax.swing.JButton jButton3;
+    private javax.swing.JButton jButton4;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JList<String> jList2;
     private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JScrollPane jScrollPane2;
+    private javax.swing.JScrollPane jScrollPane3;
     private javax.swing.JScrollPane jScrollPane4;
+    private javax.swing.JTable jTable1;
+    private javax.swing.JTable jTable2;
     private javax.swing.JPanel postsScroll;
     private javax.swing.JScrollPane scrollPane;
     // End of variables declaration//GEN-END:variables
