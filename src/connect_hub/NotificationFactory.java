@@ -39,4 +39,13 @@ public static void createNotification(String type, int notificationID, int user1
         throw new IllegalArgumentException("Invalid notification type for this method: " + type);
     }
 }
+public static void createNotification(String type, String notificationId, int user1, int user2, int groupID) {
+    if (type.equals("GroupRole")) {
+       int notificationID = Integer.parseInt(notificationId);
+        notf.add(new GroupRoleNotification(notificationID, "GroupRole", user1, user2, groupID));
+         n.saveNotification();
+    } else {
+        throw new IllegalArgumentException("Invalid notification type for this method: " + type);
+    }
+}
 }
