@@ -1,0 +1,39 @@
+[ {
+  "id" : 1,
+  "authorId" : 1,
+  "text" : "POSTTT1",
+  "createdAt" : "2024-12-11T12:00:00"
+}, {
+  "id" : 2,
+  "authorId" : 1,
+  "text" : "POSTTT2",
+  "createdAt" : "2024-12-11T12:00:00"
+}, {
+  "id" : 3,
+  "authorId" : 2,
+  "text" : "OAT",
+  "createdAt" : "2024-12-11T12:00:00"
+}, {
+  "id" : 4,
+  "authorId" : 1,
+  "text" : "NEW POST",
+  "createdAt" : "2024-12-13T12:00:00",
+  "groupId" : 1
+}, {
+  "id" : 5,
+  "authorId" : 10,
+  "text" : "hey",
+  "createdAt" : "2026-12-10T02:02:16.5907085"
+}, {
+  "id" : 6,
+  "authorId" : 10,
+  "text" : "",
+  "imagePath" : "media/9898098d-71be-4f19-9918-67c557f426ae.png",
+  "createdAt" : "2026-12-10T02:02:36.2787171"
+}, {
+  "id" : 7,
+  "authorId" : 10,
+  "text" : "hey",
+  "createdAt" : "2026-12-10T02:04:41.8666928",
+  "groupId" : 2
+} ]

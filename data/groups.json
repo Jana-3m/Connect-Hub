@@ -1,0 +1,38 @@
+[ {
+  "id" : 1,
+  "name" : "school",
+  "description" : "GGG",
+  "createdAt" : "2024-12-13T12:00:00",
+  "members" : [ {
+    "userId" : 1,
+    "role" : "PRIMARY_ADMIN",
+    "joinedAt" : "2024-12-13T12:00:00"
+  }, {
+    "userId" : 2,
+    "role" : "ADMIN",
+    "joinedAt" : "2024-12-13T12:00:00"
+  }, {
+    "userId" : 3,
+    "role" : "ADMIN",
+    "joinedAt" : "2024-12-13T12:00:00"
+  }, {
+    "userId" : 4,
+    "role" : "ADMIN",
+    "joinedAt" : "2024-12-13T12:00:00"
+  } ]
+}, {
+  "id" : 2,
+  "name" : "janas_grp",
+  "description" : "my group",
+  "photoPath" : "media/f9ce9325-8fb0-4c49-ab89-cd65c605e404.png",
+  "createdAt" : "2026-12-10T02:04:35.5069264",
+  "members" : [ {
+    "userId" : 10,
+    "role" : "PRIMARY_ADMIN",
+    "joinedAt" : "2026-12-10T02:04:35.5069264"
+  }, {
+    "userId" : 11,
+    "role" : "ADMIN",
+    "joinedAt" : "2026-12-10T02:05:44.4549164"
+  } ]
+} ]

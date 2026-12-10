@@ -1,0 +1,21 @@
+[ {
+  "id" : 1,
+  "firstUserId" : 1,
+  "secondUserId" : 2,
+  "createdAt" : "2024-12-09T12:00:00"
+}, {
+  "id" : 2,
+  "firstUserId" : 6,
+  "secondUserId" : 3,
+  "createdAt" : "2024-12-13T12:00:00"
+}, {
+  "id" : 3,
+  "firstUserId" : 9,
+  "secondUserId" : 1,
+  "createdAt" : "2024-12-13T12:00:00"
+}, {
+  "id" : 4,
+  "firstUserId" : 11,
+  "secondUserId" : 10,
+  "createdAt" : "2026-12-10T02:04:15.3750051"
+} ]

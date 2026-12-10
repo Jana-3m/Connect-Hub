@@ -1,0 +1,44 @@
+[ {
+  "id" : 1,
+  "recipientId" : 10,
+  "actorId" : 11,
+  "type" : "FRIEND_REQUEST",
+  "message" : "jon sent you a friend request.",
+  "read" : true,
+  "createdAt" : "2026-12-10T02:03:36.1546346"
+}, {
+  "id" : 2,
+  "recipientId" : 11,
+  "actorId" : 10,
+  "type" : "FRIEND_ACCEPTED",
+  "message" : "jana3m accepted your friend request.",
+  "read" : false,
+  "createdAt" : "2026-12-10T02:04:15.3750051"
+}, {
+  "id" : 3,
+  "recipientId" : 10,
+  "actorId" : 11,
+  "type" : "JOIN_REQUEST",
+  "message" : "jon asked to join janas_grp.",
+  "groupId" : 2,
+  "read" : true,
+  "createdAt" : "2026-12-10T02:05:19.3810065"
+}, {
+  "id" : 4,
+  "recipientId" : 11,
+  "actorId" : 10,
+  "type" : "GROUP_JOINED",
+  "message" : "You were added to janas_grp.",
+  "groupId" : 2,
+  "read" : false,
+  "createdAt" : "2026-12-10T02:05:44.460705"
+}, {
+  "id" : 5,
+  "recipientId" : 11,
+  "actorId" : 10,
+  "type" : "GROUP_ROLE_CHANGED",
+  "message" : "You were promoted to admin in janas_grp.",
+  "groupId" : 2,
+  "read" : false,
+  "createdAt" : "2026-12-10T02:05:52.5049333"
+} ]

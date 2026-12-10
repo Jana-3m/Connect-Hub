@@ -1,0 +1,13 @@
+[ {
+  "id" : 1,
+  "authorId" : 10,
+  "text" : "heyy",
+  "createdAt" : "2026-12-10T02:04:02.8550099",
+  "postId" : 5
+}, {
+  "id" : 2,
+  "authorId" : 10,
+  "text" : "hi",
+  "createdAt" : "2026-12-10T02:06:01.6008359",
+  "postId" : 7
+} ]

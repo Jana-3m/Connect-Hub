@@ -1,0 +1,71 @@
+[ {
+  "id" : 1,
+  "firstUserId" : 3,
+  "secondUserId" : 2,
+  "createdAt" : "2024-12-09T12:00:00"
+}, {
+  "id" : 2,
+  "firstUserId" : 4,
+  "secondUserId" : 2,
+  "createdAt" : "2024-12-09T12:00:00"
+}, {
+  "id" : 3,
+  "firstUserId" : 2,
+  "secondUserId" : 5,
+  "createdAt" : "2024-12-11T12:00:00"
+}, {
+  "id" : 4,
+  "firstUserId" : 3,
+  "secondUserId" : 5,
+  "createdAt" : "2024-12-13T12:00:00"
+}, {
+  "id" : 5,
+  "firstUserId" : 6,
+  "secondUserId" : 2,
+  "createdAt" : "2024-12-13T12:00:00"
+}, {
+  "id" : 6,
+  "firstUserId" : 7,
+  "secondUserId" : 1,
+  "createdAt" : "2024-12-13T12:00:00"
+}, {
+  "id" : 7,
+  "firstUserId" : 7,
+  "secondUserId" : 2,
+  "createdAt" : "2024-12-13T12:00:00"
+}, {
+  "id" : 8,
+  "firstUserId" : 7,
+  "secondUserId" : 3,
+  "createdAt" : "2024-12-13T12:00:00"
+}, {
+  "id" : 9,
+  "firstUserId" : 7,
+  "secondUserId" : 6,
+  "createdAt" : "2024-12-13T12:00:00"
+}, {
+  "id" : 10,
+  "firstUserId" : 8,
+  "secondUserId" : 1,
+  "createdAt" : "2024-12-13T12:00:00"
+}, {
+  "id" : 11,
+  "firstUserId" : 8,
+  "secondUserId" : 2,
+  "createdAt" : "2024-12-13T12:00:00"
+}, {
+  "id" : 12,
+  "firstUserId" : 3,
+  "secondUserId" : 4,
+  "createdAt" : "2024-12-13T12:00:00"
+}, {
+  "id" : 13,
+  "firstUserId" : 8,
+  "secondUserId" : 3,
+  "createdAt" : "2024-12-13T12:00:00"
+}, {
+  "id" : 14,
+  "firstUserId" : 3,
+  "secondUserId" : 1,
+  "createdAt" : "2024-12-13T12:00:00"
+} ]

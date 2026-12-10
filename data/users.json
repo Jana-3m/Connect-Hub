@@ -1,0 +1,78 @@
+[ {
+  "id" : 1,
+  "email" : "jana@gmail.com",
+  "username" : "jana",
+  "passwordHash" : "GVmtMLdGrRUqiIVdbnzn+Q==:QlRiywQrpKEdjpOqfh5AzfOmsXlYNH3EYlGgdG3vIyo=",
+  "dateOfBirth" : "1984-03-03",
+  "status" : "OFFLINE"
+}, {
+  "id" : 2,
+  "email" : "ahmed@gmail.com",
+  "username" : "ahmed",
+  "passwordHash" : "aF7XLoniQO/SuyGoT9x/sw==:n8XwRCUin9z4LbMoE3lmEsV1nYp/oe/1xEuS+dTR5zM=",
+  "dateOfBirth" : "1982-04-03",
+  "status" : "OFFLINE"
+}, {
+  "id" : 3,
+  "email" : "kenzy@gmail.com",
+  "username" : "kenzy",
+  "passwordHash" : "uAZDOUVjmQXI1EjgqX3Fnw==:0XprkyQhPU6RgcYIEN8U7pTVm4gr7Jfs8hMWDDwimqc=",
+  "dateOfBirth" : "1991-04-03",
+  "status" : "OFFLINE"
+}, {
+  "id" : 4,
+  "email" : "g@g.com",
+  "username" : "g",
+  "passwordHash" : "DxmVjnJUug0Pw98LWZjCdA==:oNdBLBa8fhaMZvHoeNNLX6irJuN/BDiN89pe8hnxlyQ=",
+  "dateOfBirth" : "1999-09-05",
+  "status" : "OFFLINE"
+}, {
+  "id" : 5,
+  "email" : "jana2@gmail.com",
+  "username" : "jana2",
+  "passwordHash" : "GVmtMLdGrRUqiIVdbnzn+Q==:QlRiywQrpKEdjpOqfh5AzfOmsXlYNH3EYlGgdG3vIyo=",
+  "dateOfBirth" : "1984-05-03",
+  "status" : "OFFLINE"
+}, {
+  "id" : 6,
+  "email" : "ali@gmail.com",
+  "username" : "ali",
+  "passwordHash" : "dXKCDpZ7YfqqUBf4DMnw1g==:mz49dPT7x/jG7rFbycD2/TNdzZmn72QEvJT93XEJ468=",
+  "dateOfBirth" : "2001-01-01",
+  "status" : "OFFLINE"
+}, {
+  "id" : 7,
+  "email" : "farah@gmail.com",
+  "username" : "farah",
+  "passwordHash" : "jDQMO3wtKfcQR5+vdpLNog==:sQJOtgybXzeSdECF57j3UXo7WeVZvr2cldzuVXze+zc=",
+  "dateOfBirth" : "2000-02-02",
+  "status" : "OFFLINE"
+}, {
+  "id" : 8,
+  "email" : "hasaa@gmail.com",
+  "username" : "hassan",
+  "passwordHash" : "FuVG4qGm3HvQ30+jMP2YiQ==:50Hcjzz0yG7N1N+mAqfAWD2yPKMVHdvogXLOmtsICMo=",
+  "dateOfBirth" : "1970-02-02",
+  "status" : "OFFLINE"
+}, {
+  "id" : 9,
+  "email" : "m@gmail.com",
+  "username" : "m",
+  "passwordHash" : "UmA5ZnUijrAq3GksQuY4ow==:gFfzTl8bKoNpFDRvpOVxGQQpqM2u5Wmpb1k7EOci28A=",
+  "dateOfBirth" : "1970-01-01",
+  "status" : "OFFLINE"
+}, {
+  "id" : 10,
+  "email" : "jana@jana.com",
+  "username" : "jana3m",
+  "passwordHash" : "ccNHlOKXaCUvkxPeADc7oQ==:bKr7BznRs3yd+Z9NS5BaAeA+ve2qYXBIZXZWl62LYos=",
+  "dateOfBirth" : "2005-05-05",
+  "status" : "OFFLINE"
+}, {
+  "id" : 11,
+  "email" : "john@does.com",
+  "username" : "jon",
+  "passwordHash" : "sX1eWnxjZLJ308/ah4vPrQ==:gwiowRHgc4PoofswYqbixB2Lbb0IINh98mbDyPS8xjY=",
+  "dateOfBirth" : "2006-12-10",
+  "status" : "OFFLINE"
+} ]
